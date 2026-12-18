@@ -1,581 +1,67 @@
 <!DOCTYPE html>
-<!--
-  ============================================================
-  MD REFAT SHEIKH — PORTFOLIO
-  A full 3D space you can walk around in (Three.js + GSAP).
-  Reference mood: samsy.ninja — red neon CRT world, a character
-  standing inside the space, everything moves around him.
-  Original code, written clean with comments so anyone can read it.
-  ============================================================
--->
+<!-- MD Refat Sheikh — minimal glassmorphism name card on black -->
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>MD Refat Sheikh — Creative Web Developer</title>
-<meta name="description" content="MD Refat Sheikh — creative web developer from Bangladesh. Three.js, GSAP, Next.js." />
-
-<!-- Fonts: Poppins display, Manrope body, Space Grotesk HUD -->
+<title>MD Refat Sheikh</title>
+<meta name="description" content="MD Refat Sheikh — Creative Web Developer from Bangladesh." />
+<!-- Poppins from Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
-
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet" />
 <style>
-  /* ---------- Design tokens ---------- */
-  :root{
-    --red:#ff0033;            /* the one accent colour, like the reference */
-    --red-soft:rgba(255,0,51,.55);
-    --bg:#0a0a0f;             /* near-black violet */
-    --ink:#f5f2ff;            /* main text */
-    --muted:rgba(245,242,255,.62);
-    --line:rgba(255,0,51,.35);
-    --font-display:"Poppins",sans-serif;
-    --font-body:"Manrope",sans-serif;
-    --font-mono:"Space Grotesk",monospace;
+  /* Soft deep-black page with a subtle radial glow */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    font-family: "Poppins", sans-serif;
+    color: #ffffff;
+    background:
+      radial-gradient(720px 460px at 50% 38%, rgba(255, 255, 255, .08), transparent 62%),
+      #0a0a0f;
   }
-  *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{background:var(--bg);color:var(--ink);font-family:var(--font-body);overflow-x:hidden}
-  ::selection{background:var(--red);color:#fff}
-  a{color:inherit;text-decoration:none}
-
-  /* ---------- The 3D space sits behind everything ---------- */
-  #scene{position:fixed;inset:0;z-index:0}
-  #scene canvas{display:block}
-
-  /* ---------- CRT frame: rounded red border + scanlines + vignette ---------- */
-  .crt{position:fixed;inset:14px;z-index:40;pointer-events:none;
-       border:2px solid var(--red);border-radius:28px;
-       box-shadow:inset 0 0 90px rgba(255,0,51,.28),0 0 34px rgba(255,0,51,.35)}
-  .crt::before{content:"";position:absolute;inset:0;border-radius:26px;
-       background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}
-  .crt::after{content:"";position:absolute;inset:0;border-radius:26px;
-       background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
-
-  /* ---------- Preloader: red eyes + percentage ---------- */
-  #loader{position:fixed;inset:0;z-index:100;background:#050208;
-          display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
-  .eyes{display:flex;gap:34px}
-  .eyes span{width:16px;height:16px;border-radius:50%;background:var(--red);
-             box-shadow:0 0 24px var(--red),0 0 60px var(--red);animation:blink 2.4s infinite}
-  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
-  #loadPct{font-family:var(--font-mono);font-size:15px;letter-spacing:.35em;color:var(--red)}
-  #loader small{font-family:var(--font-mono);font-size:11px;letter-spacing:.3em;color:var(--muted)}
-
-  /* ---------- Top bar: logo left, pill nav centre, clock right ---------- */
-  header{position:fixed;top:34px;left:44px;right:44px;z-index:50;
-         display:flex;align-items:center;justify-content:space-between}
-  .logo{font-family:var(--font-display);font-weight:800;font-size:22px;letter-spacing:.04em}
-  .logo sup{color:var(--red);font-size:12px}
-  nav{display:flex;gap:10px}
-  nav a{font-family:var(--font-mono);font-size:12px;letter-spacing:.22em;
-        padding:10px 22px;border:1.5px solid var(--red);border-radius:999px;color:var(--red);
-        transition:background .3s,color .3s,box-shadow .3s}
-  nav a:hover,nav a.active{background:var(--red);color:#fff;box-shadow:0 0 26px var(--red-soft)}
-  .clock{font-family:var(--font-mono);font-size:12px;letter-spacing:.2em;color:var(--muted)}
-  .clock b{color:var(--red);font-weight:600}
-
-  /* ---------- HUD: controls bottom-left, sound bars bottom-right ---------- */
-  .hud{position:fixed;left:44px;bottom:40px;z-index:50;font-family:var(--font-mono);
-       font-size:11px;letter-spacing:.18em;color:var(--muted);line-height:2}
-  .key{display:inline-block;min-width:26px;text-align:center;padding:2px 6px;margin-right:4px;
-       border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;color:var(--ink);
-       background:rgba(255,0,51,.08)}
-  .sound{position:fixed;right:44px;bottom:40px;z-index:50;width:54px;height:54px;cursor:pointer;
-         border:1.5px solid var(--red);border-radius:50%;background:rgba(7,3,10,.5);
-         display:flex;align-items:center;justify-content:center;gap:3px}
-  .sound i{width:3px;background:var(--red);border-radius:2px;animation:bars 1s ease-in-out infinite}
-  .sound i:nth-child(1){height:12px}.sound i:nth-child(2){height:22px;animation-delay:.15s}
-  .sound i:nth-child(3){height:16px;animation-delay:.3s}.sound i:nth-child(4){height:26px;animation-delay:.45s}
-  @keyframes bars{50%{transform:scaleY(.35)}}
-  .sound.off i{animation:none;transform:scaleY(.25);opacity:.4}
-
-  /* ---------- Sections float above the space ---------- */
-  main{position:relative;z-index:10}
-  section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;
-          padding:120px 8vw;pointer-events:none}
-  section a,section button{pointer-events:auto}
-  .tag{font-family:var(--font-mono);font-size:12px;letter-spacing:.4em;color:var(--red);margin-bottom:18px}
-  h1{font-family:var(--font-display);font-weight:800;line-height:.92;
-     font-size:clamp(52px,9.5vw,148px);text-transform:uppercase}
-  h1 .outline{color:transparent;-webkit-text-stroke:2px var(--red)}
-  h2{font-family:var(--font-display);font-weight:800;text-transform:uppercase;
-     font-size:clamp(40px,6.5vw,92px);line-height:1;margin-bottom:26px}
-  h2 span{color:var(--red)}
-  .lead{max-width:520px;font-size:18px;line-height:1.65;color:var(--muted)}
-  .lead b{color:var(--ink)}
-  .cta{display:inline-block;margin-top:34px;font-family:var(--font-mono);font-size:13px;
-       letter-spacing:.25em;padding:16px 34px;border-radius:999px;background:var(--red);color:#fff;
-       box-shadow:0 0 34px var(--red-soft);transition:transform .3s}
-  .cta:hover{transform:translateY(-3px)}
-
-  /* ---------- Works: big title rows, like the reference Works view ---------- */
-  .work{display:flex;align-items:baseline;justify-content:space-between;gap:20px;
-        padding:26px 6px;border-top:1px solid var(--line);transition:padding .35s,background .35s}
-  .work:last-child{border-bottom:1px solid var(--line)}
-  .work:hover{padding-left:26px;background:linear-gradient(90deg,rgba(255,0,51,.14),transparent)}
-  .work h3{font-family:var(--font-display);font-weight:700;text-transform:uppercase;
-           font-size:clamp(26px,4.4vw,58px);line-height:1}
-  .work:hover h3{color:var(--red)}
-  .work p{font-family:var(--font-mono);font-size:12px;letter-spacing:.2em;color:var(--muted);white-space:nowrap}
-
-  /* ---------- Socials: only the five links, nothing else ---------- */
-  .socials{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px}
-  .socials a{font-family:var(--font-mono);font-size:13px;letter-spacing:.22em;
-             padding:14px 28px;border:1.5px solid var(--line);border-radius:999px;transition:.3s}
-  .socials a:hover{border-color:var(--red);background:var(--red);color:#fff;box-shadow:0 0 28px var(--red-soft)}
-  footer{position:relative;z-index:10;padding:0 8vw 110px;font-family:var(--font-mono);
-         font-size:11px;letter-spacing:.25em;color:var(--muted)}
-
-  /* ---------- Small screens ---------- */
-  @media(max-width:760px){
-    header{left:26px;right:26px;top:28px}
-    nav a{padding:8px 14px;font-size:10px}
-    .clock,.hud{display:none}
-    section{padding:110px 26px}
-    .sound{right:26px;bottom:30px}
+  /* Centred glassmorphism popup card */
+  .card {
+    max-width: 620px;
+    width: 100%;
+    text-align: center;
+    padding: clamp(40px, 8vw, 72px) clamp(28px, 7vw, 64px);
+    background: rgba(255, 255, 255, .07);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 28px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .22);
+    animation: pop .7s cubic-bezier(.2, .9, .25, 1.2) both;
   }
-  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-:root{--green:#00e676;--green-soft:rgba(0,230,118,.5)}html{scrollbar-color:#ff0033 #0a0a0f}::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:#0a0a0f}::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ff0033,#00e676);border-radius:8px}body{font-family:var(--font-body);color:#fff}header,footer{background:rgba(10,10,15,.55)!important;backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 36px rgba(0,0,0,.5)}header{border-radius:0 0 18px 18px}footer{border-radius:18px 18px 0 0}header nav a{padding:8px 14px;border-radius:999px;transition:.25s}header nav a:hover{background:rgba(0,230,118,.14);color:#fff;box-shadow:0 0 18px rgba(0,230,118,.25)}.logo{font-family:var(--font-display);font-weight:800;letter-spacing:.02em}h1,h2{font-family:var(--font-display);text-shadow:0 6px 34px rgba(0,0,0,.75),0 0 42px rgba(255,0,51,.22)}h1 .outline{background:linear-gradient(92deg,#fff,#00e676 55%,#ff0033);-webkit-background-clip:text;background-clip:text}.tag{color:var(--green);display:flex;align-items:center;gap:14px;letter-spacing:.28em}.tag::before{content:"";width:38px;height:1px;background:linear-gradient(90deg,var(--green),transparent)}.lead{line-height:1.75;color:rgba(255,255,255,.82)}.cta{display:inline-block;background:linear-gradient(92deg,#ff0033,#c4002a);color:#fff!important;padding:14px 28px;border-radius:999px;font-weight:700;box-shadow:0 12px 32px rgba(255,0,51,.35);transition:.25s}.cta:hover{transform:translateY(-3px);box-shadow:0 18px 42px rgba(255,0,51,.5),0 0 26px rgba(0,230,118,.3)}.work{display:block;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.11);border-radius:18px;padding:24px 26px;margin:16px 0;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:.3s}.work:hover{transform:translateY(-5px);border-color:rgba(0,230,118,.6);box-shadow:0 20px 44px rgba(0,0,0,.55),0 0 28px rgba(0,230,118,.16)}.socials{display:flex;flex-wrap:wrap;gap:12px}.socials a{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:11px 22px;backdrop-filter:blur(10px);transition:.25s}.socials a:hover{border-color:var(--green);box-shadow:0 0 24px rgba(0,230,118,.4);transform:translateY(-3px);color:#fff}.hud{background:rgba(10,10,15,.55);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:10px 18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.45)}.hud .key{border-color:rgba(0,230,118,.6);color:#b9ffd9}#loader{background:radial-gradient(700px 420px at 50% 42%,rgba(255,0,51,.16),transparent 60%),radial-gradient(600px 400px at 50% 65%,rgba(0,230,118,.1),transparent 60%),#0a0a0f}@media(max-width:640px){header{padding:12px 16px!important}header nav a{padding:6px 9px;font-size:12px}.hud{display:none}.work{padding:18px}.socials a{padding:10px 16px}} </style>
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(22px) scale(.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  h1 {
+    font-size: clamp(34px, 7vw, 56px);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -.01em;
+    margin-bottom: 18px;
+  }
+  p {
+    font-size: clamp(15px, 2.6vw, 18px);
+    font-weight: 400;
+    line-height: 1.75;
+    color: rgba(255, 255, 255, .78);
+  }
+</style>
 </head>
 <body>
-
-<!-- Preloader -->
-<div id="loader">
-  <div class="eyes"><span></span><span></span></div>
-  <div id="loadPct">0%</div>
-  <small>ENTERING THE SPACE</small>
-</div>
-
-<!-- 3D space + CRT frame -->
-<div id="scene"></div>
-<div class="crt"></div>
-
-<!-- Top bar -->
-<header>
-  <a class="logo" href="#top">REFAT<sup>©26'</sup></a>
-  <nav>
-    <a href="#top" class="active">EXPLORE</a>
-    <a href="#works">WORKS</a>
-    <a href="#about">ABOUT</a>
-    <a href="#contact">CONTACT</a>
-  </nav>
-  <div class="clock">DHAKA <b id="clock">--:--</b></div>
-</header>
-
-<!-- HUD -->
-<div class="hud">
-  <span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> MOVE<br>
-  <span class="key">SPACE</span> JUMP &nbsp;·&nbsp; DRAG TO LOOK
-</div>
-<button class="sound off" id="soundBtn" aria-label="Toggle sound"><i></i><i></i><i></i><i></i></button>
-
-<main id="top">
-  <!-- Hero -->
-  <section>
-    <p class="tag">レファト — CREATIVE WEB DEVELOPER, BANGLADESH</p>
-    <h1>MD Refat<br><span class="outline">Sheikh</span></h1>
-    <p class="lead" style="margin-top:26px">I build <b>interactive 3D websites</b> — walk around this space with <b>WASD</b>, jump with <b>Space</b>. The little guy in there is me.</p>
-    <div><a class="cta" href="#works">[ SEE MY WORKS ]</a></div>
-  </section>
-
-  <!-- About -->
-  <section id="about">
-    <p class="tag">01 — ABOUT</p>
-    <h2>Code that<br><span>moves</span> people</h2>
-    <p class="lead">Web developer at <b>Click Minion</b>, building <b>CodevWare</b>. I work with <b>Three.js, GSAP, Next.js and JavaScript</b> — clean, commented, maintainable code, and animation in everything.</p>
-  </section>
-
-  <!-- Works -->
-  <section id="works">
-    <p class="tag">02 — SELECTED WORKS</p>
-    <h2>Works</h2>
-    <div>
-      <a class="work" href="https://github.com/refat-dev" target="_blank" rel="noopener"><h3>AI Browser Agent</h3><p>CHROME EXTENSION · AI</p></a>
-      <a class="work" href="https://github.com/refat-dev" target="_blank" rel="noopener"><h3>Vestra Fashion</h3><p>NEXT.JS · GSAP · E-COMMERCE</p></a>
-      <a class="work" href="https://github.com/refat-dev" target="_blank" rel="noopener"><h3>Halcyon Studio</h3><p>NEXT.JS · SCROLLTRIGGER</p></a>
-      <a class="work" href="https://github.com/refat-dev" target="_blank" rel="noopener"><h3>Life, Rewired</h3><p>MOTION GRAPHICS · VIDEO</p></a>
-      <a class="work" href="https://github.com/refat-dev" target="_blank" rel="noopener"><h3>CodevWare</h3><p>BUILDING NOW</p></a>
-    </div>
-  </section>
-
-  <!-- Contact: five links only -->
-  <section id="contact">
-    <p class="tag">03 — CONTACT</p>
-    <h2>Let's<br><span>talk</span></h2>
-    <div class="socials">
-      <a href="https://github.com/refat-dev" target="_blank" rel="noopener">GITHUB</a>
-      <a href="https://www.facebook.com/mdrefatsheikhh" target="_blank" rel="noopener">FACEBOOK</a>
-      <a href="https://www.instagram.com/mdrefatsheikhh" target="_blank" rel="noopener">INSTAGRAM</a>
-      <a href="https://twitter.com/mdrefatsheikhh" target="_blank" rel="noopener">X</a>
-      <a href="https://www.youtube.com/@mdrefatsheikhh" target="_blank" rel="noopener">YOUTUBE</a>
-    </div>
-  </section>
-</main>
-<footer>© 2026 MD REFAT SHEIKH — BUILT WITH THREE.JS + GSAP</footer>
-
-<!-- Libraries -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-
-<script>
-/* ============================================================
-   THE SPACE
-   A room-like 3D world: reflective floor, red neon structures,
-   floating shapes, fog — and a character standing inside it
-   that you move with WASD / Space. Camera follows him.
-   ============================================================ */
-(function(){
-  "use strict";
-  const RED = 0xff0033;
-
-  /* ---------- Renderer / scene / camera ---------- */
-  const holder = document.getElementById("scene");
-  const renderer = new THREE.WebGLRenderer({ antialias:true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.setSize(innerWidth, innerHeight);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  holder.appendChild(renderer.domElement);
-
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x07030a);
-  scene.fog = new THREE.Fog(0x07030a, 22, 85);          // depth fade, like the reference
-
-  const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, .1, 120);
-
-  /* ---------- Lights: red neon mood ---------- */
-  scene.add(new THREE.AmbientLight(0x40203a, 1.1));
-  const key = new THREE.PointLight(RED, 2.2, 60);        // main red glow
-  key.position.set(0, 9, 4); key.castShadow = true;
-  key.shadow.mapSize.set(1024,1024);
-  scene.add(key);
-  const rim = new THREE.PointLight(0x7a2bff, 1.1, 50);   // violet rim light
-  rim.position.set(-12, 6, -10); scene.add(rim);
-  const spot = new THREE.SpotLight(0xffffff, .55, 40, .5, .6); // soft top light on character
-  spot.position.set(0, 14, 6); spot.castShadow = true; scene.add(spot);
-
-  /* ---------- Floor: dark reflective disc + glowing grid rings ---------- */
-  const floor = new THREE.Mesh(
-    new THREE.CircleGeometry(60, 64),
-    new THREE.MeshStandardMaterial({ color:0x0d0614, roughness:.25, metalness:.85 })
-  );
-  floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
-
-  // Concentric neon rings on the floor
-  [4,7,10,14,19].forEach((r,i)=>{
-    const ring = new THREE.Mesh(
-      new THREE.RingGeometry(r-.045, r+.045, 96),
-      new THREE.MeshBasicMaterial({ color:RED, transparent:true, opacity:.75-i*.12, side:THREE.DoubleSide })
-    );
-    ring.rotation.x = -Math.PI/2; ring.position.y = .02; scene.add(ring);
-  });
-  // Radial grid lines fading into fog
-  const grid = new THREE.PolarGridHelper(24, 16, 8, 64, RED, 0x3a0a2a);
-  grid.material.transparent = true; grid.material.opacity = .35; grid.position.y = .01;
-  scene.add(grid);
-
-  /* ---------- THE CITY: a full neon world around him ----------
-     Buildings with lit windows, streets, neon signs, streetlights,
-     a moon and drifting dust — so it feels like standing inside
-     a real place, VR-style, not a flat background.            */
-  const darkMat  = new THREE.MeshStandardMaterial({ color:0x14081e, roughness:.4, metalness:.7 });
-  const neonMat  = new THREE.MeshBasicMaterial({ color:RED });
-  const glassMat = new THREE.MeshStandardMaterial({ color:0x1a0b26, roughness:.15, metalness:.9, transparent:true, opacity:.85 });
-
-  // Window texture drawn on a canvas: warm + red lit windows
-  function buildingTexture(hue){
-    const c = document.createElement("canvas"); c.width = 128; c.height = 256;
-    const x = c.getContext("2d");
-    x.fillStyle = "#0b0514"; x.fillRect(0,0,128,256);
-    for(let r=0;r<16;r++) for(let col=0;col<6;col++){
-      if(Math.random() < .42) continue;                       // dark window
-      x.fillStyle = Math.random() < .22 ? "#ff3355"           // red window
-                  : hue ? "#ffd9a0" : "#bfe6ff";              // warm / cool window
-      x.globalAlpha = .55 + Math.random()*.45;
-      x.fillRect(10+col*20, 12+r*15, 11, 8);
-    }
-    const tex = new THREE.CanvasTexture(c); return tex;
-  }
-  const cityMats = [0,1,2].map(i=> new THREE.MeshStandardMaterial({
-    map:buildingTexture(i%2), roughness:.6, metalness:.3,
-    emissive:0xffffff, emissiveMap:buildingTexture(i%2), emissiveIntensity:.55 }));
-
-  // City blocks: buildings arranged in streets around a central plaza
-  const buildings = [];
-  for(let gx=-3; gx<=3; gx++) for(let gz=-3; gz<=3; gz++){
-    if(Math.abs(gx)<=1 && Math.abs(gz)<=1) continue;          // keep plaza clear
-    const bx = gx*13 + (Math.random()-.5)*3, bz = gz*13 + (Math.random()-.5)*3;
-    const w = 6+Math.random()*4, d = 6+Math.random()*4, h = 8+Math.random()*22;
-    const b = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), cityMats[(gx+gz+9)%3]);
-    b.position.set(bx, h/2, bz); b.castShadow = true; scene.add(b); buildings.push(b);
-    // Neon roof edge on some towers
-    if(Math.random() < .5){
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(w+.15,.14,d+.15), neonMat);
-      roof.position.set(bx, h+.07, bz); scene.add(roof);
-    }
-    // Vertical neon sign on some buildings
-    if(Math.random() < .45){
-      const sign = new THREE.Mesh(new THREE.BoxGeometry(.18, 3+Math.random()*4, .7),
-        new THREE.MeshBasicMaterial({ color:[RED,0xff7a00,0x00e5ff,0xff2ea6][Math.floor(Math.random()*4)] }));
-      sign.position.set(bx + w/2 + .12, 3.5+Math.random()*4, bz); scene.add(sign);
-    }
-  }
-  // Streetlights around the plaza: pole + glowing orb
-  for(let i=0;i<10;i++){
-    const a = (i/10)*Math.PI*2, r = 13.5;
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,4.4,8), darkMat);
-    pole.position.set(Math.cos(a)*r, 2.2, Math.sin(a)*r); scene.add(pole);
-    const orb = new THREE.Mesh(new THREE.SphereGeometry(.22,14,14),
-      new THREE.MeshBasicMaterial({ color:0xffd9a0 }));
-    orb.position.set(Math.cos(a)*r, 4.55, Math.sin(a)*r); scene.add(orb);
-  }
-  // Moon + halo high above the city
-  const moon = new THREE.Mesh(new THREE.SphereGeometry(2.4,24,24),
-    new THREE.MeshBasicMaterial({ color:0xfff3e0 }));
-  moon.position.set(-26, 30, -42); scene.add(moon);
-  const halo = new THREE.Mesh(new THREE.RingGeometry(3.1,3.35,48),
-    new THREE.MeshBasicMaterial({ color:RED, transparent:true, opacity:.65, side:THREE.DoubleSide }));
-  halo.position.copy(moon.position); halo.lookAt(0,4,0); scene.add(halo);
-
-  // Floating geometric shapes that slowly orbit / bob
-  const floaters = [];
-  const shapes = [
-    new THREE.IcosahedronGeometry(.8,0), new THREE.OctahedronGeometry(.9,0),
-    new THREE.TorusGeometry(.7,.22,10,28), new THREE.BoxGeometry(1,1,1),
-    new THREE.ConeGeometry(.7,1.4,5), new THREE.TetrahedronGeometry(.9,0)
-  ];
-  shapes.forEach((geo,i)=>{
-    const m = new THREE.Mesh(geo, i%2 ? glassMat : darkMat);
-    const wire = new THREE.LineSegments(new THREE.EdgesGeometry(geo),
-      new THREE.LineBasicMaterial({ color:RED, transparent:true, opacity:.8 }));
-    m.add(wire);
-    const a = (i/shapes.length)*Math.PI*2;
-    m.position.set(Math.cos(a)*11, 3.4+Math.random()*2.4, Math.sin(a)*11);
-    m.castShadow = true; scene.add(m);
-    floaters.push({ mesh:m, baseY:m.position.y, phase:Math.random()*6.28, speed:.4+Math.random()*.5 });
-  });
-
-  // Particle dust drifting in the air
-  const pCount = 900, pPos = new Float32Array(pCount*3);
-  for(let i=0;i<pCount;i++){
-    pPos[i*3]   = (Math.random()-.5)*70;
-    pPos[i*3+1] = Math.random()*20;
-    pPos[i*3+2] = (Math.random()-.5)*70;
-  }
-  const pGeo = new THREE.BufferGeometry();
-  pGeo.setAttribute("position", new THREE.BufferAttribute(pPos,3));
-  const dust = new THREE.Points(pGeo, new THREE.PointsMaterial({
-    color:0xff7a9c, size:.07, transparent:true, opacity:.75 }));
-  scene.add(dust);
-
-  /* ============================================================
-     THE CHARACTER — a little robot guy built from primitives.
-     Head with glowing red eyes, body, arms, legs.
-     Idle bob + arm swing when walking + jump squash.
-     ============================================================ */
-  const guy = new THREE.Group();
-  const suit  = new THREE.MeshStandardMaterial({ color:0xf2eefc, roughness:.35, metalness:.25 });
-  const suitD = new THREE.MeshStandardMaterial({ color:0x241233, roughness:.45, metalness:.5 });
-  const eyeMat= new THREE.MeshBasicMaterial({ color:RED });
-
-  function part(geo, mat, x,y,z){           // small helper: create + place + shadow
-    const m = new THREE.Mesh(geo, mat);
-    m.position.set(x,y,z); m.castShadow = true; return m;
-  }
-  // Legs (pivot at hip so they can swing)
-  const legL = new THREE.Group(), legR = new THREE.Group();
-  legL.position.set(-.22,.95,0); legR.position.set(.22,.95,0);
-  legL.add(part(new THREE.CylinderGeometry(.15,.18,.9,12)
-                                           , suitD, 0,-.45,0));
-  legR.add(part(new THREE.CylinderGeometry(.15,.18,.9,12), suitD, 0,-.45,0));
-  legL.add(part(new THREE.BoxGeometry(.3,.16,.48), eyeMat, 0,-.92,.08));   // red shoes
-  legR.add(part(new THREE.BoxGeometry(.3,.16,.48), eyeMat, 0,-.92,.08));
-  guy.add(legL, legR);
-  // Body: rounded capsule torso with a glowing core
-  const body = part(new THREE.CylinderGeometry(.52,.62,1.05,20), suit, 0,1.5,0); guy.add(body);
-  const core = part(new THREE.SphereGeometry(.17,20,20), eyeMat, 0,1.62,.5); guy.add(core);
-  const belt = part(new THREE.TorusGeometry(.58,.07,10,32), suitD, 0,1.05,0);
-  belt.rotation.x = Math.PI/2; guy.add(belt);
-  // Arms (pivot at shoulder)
-  const armL = new THREE.Group(), armR = new THREE.Group();
-  armL.position.set(-.68,1.92,0); armR.position.set(.68,1.92,0);
-  armL.add(part(new THREE.CylinderGeometry(.13,.15,.85,12), suit, 0,-.4,0));
-  armR.add(part(new THREE.CylinderGeometry(.13,.15,.85,12), suit, 0,-.4,0));
-  armL.add(part(new THREE.SphereGeometry(.17,14,14), suitD, 0,-.88,0));    // hands
-  armR.add(part(new THREE.SphereGeometry(.17,14,14), suitD, 0,-.88,0));
-  armL.rotation.z = .16; armR.rotation.z = -.16;
-  guy.add(armL, armR);
-  // Head: sphere helmet, dark visor, two glowing red eyes, antenna
-  const head = new THREE.Group(); head.position.y = 2.55;
-  head.add(part(new THREE.SphereGeometry(.55,28,28), suit, 0,0,0));
-  const visor = part(new THREE.SphereGeometry(.47,28,28, -Math.PI/3.2, Math.PI/1.6, Math.PI/3.4, Math.PI/2.6),
-                     new THREE.MeshStandardMaterial({ color:0x0a0512, roughness:.1, metalness:.9 }), 0,.02,.1);
-  head.add(visor);
-  head.add(part(new THREE.SphereGeometry(.075,12,12), eyeMat, -.17,.06,.5));  // eyes
-  head.add(part(new THREE.SphereGeometry(.075,12,12), eyeMat,  .17,.06,.5));
-  const antenna = part(new THREE.CylinderGeometry(.025,.025,.5,8), suitD, .3,.62,0);
-  antenna.rotation.z = -.25; head.add(antenna);
-  head.add(part(new THREE.SphereGeometry(.09,12,12), eyeMat, .37,.88,0));     // antenna tip
-  guy.add(head);
-  // Soft red glow that travels with him
-  const guyLight = new THREE.PointLight(RED, 1.15, 9);
-  guyLight.position.set(0,2.4,1.2); guy.add(guyLight);
-  scene.add(guy); /* --- Armour detail: gold faceplate, arc reactor, segmented plates --- */ const gold=new THREE.MeshStandardMaterial({color:0xd4af37,metalness:.9,roughness:.28}); const glowW=new THREE.MeshBasicMaterial({color:0xbfefff}); head.add(part(new THREE.SphereGeometry(.5,24,18,-Math.PI/3.4,Math.PI/1.7,Math.PI/3.6,Math.PI/2.2),gold,0,0,.02)); const eyeL=part(new THREE.BoxGeometry(.17,.04,.03),glowW,-.17,.1,.47);eyeL.rotation.y=.28;head.add(eyeL); const eyeR=part(new THREE.BoxGeometry(.17,.04,.03),glowW,.17,.1,.47);eyeR.rotation.y=-.28;head.add(eyeR); const ridge=part(new THREE.TorusGeometry(.47,.028,8,36),gold,0,.2,0);ridge.rotation.x=Math.PI/2.15;head.add(ridge); const ridge2=part(new THREE.TorusGeometry(.48,.02,8,36),suit,0,-.28,0);ridge2.rotation.x=Math.PI/2;head.add(ridge2); body.add(part(new THREE.CircleGeometry(.16,32),glowW,0,1.62,.48)); body.add(part(new THREE.TorusGeometry(.2,.028,10,36),gold,0,1.62,.48)); const plateL=part(new THREE.BoxGeometry(.42,.5,.09),suit,-.3,1.58,.4);plateL.rotation.z=.16;body.add(plateL); const plateR=part(new THREE.BoxGeometry(.42,.5,.09),suit,.3,1.58,.4);plateR.rotation.z=-.16;body.add(plateR); body.add(part(new THREE.BoxGeometry(.7,.16,.1),gold,0,1.12,.4)); [armL,armR].forEach(function(a){const pad=part(new THREE.SphereGeometry(.31,18,14),suit,0,.06,0);pad.scale.y=.78;a.add(pad);a.add(part(new THREE.TorusGeometry(.24,.035,8,24),gold,0,-.08,0));a.add(part(new THREE.CylinderGeometry(.17,.2,.42,14),gold,0,-.72,0));a.add(part(new THREE.CircleGeometry(.09,20),glowW,0,-1.0,.13));}); [legL,legR].forEach(function(l){l.add(part(new THREE.BoxGeometry(.3,.42,.1),suit,0,-.32,.17));l.add(part(new THREE.BoxGeometry(.28,.44,.1),gold,0,-.78,.16));l.add(part(new THREE.BoxGeometry(.3,.17,.52),gold,0,-1.04,.08));}); /* --- Polished stone tile floor with glowing inlay --- */ (function(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#101017';x.fillRect(0,0,512,512);for(let i=0;i<4;i++)for(let j=0;j<4;j++){x.fillStyle=(i+j)%2?'#15151f':'#111118';x.fillRect(i*128+2,j*128+2,124,124);const g=x.createLinearGradient(i*128,j*128,i*128+128,j*128+128);g.addColorStop(0,'rgba(255,255,255,.07)');g.addColorStop(.5,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,230,118,.05)');x.fillStyle=g;x.fillRect(i*128+2,j*128+2,124,124);}x.strokeStyle='rgba(255,255,255,.14)';x.lineWidth=2;for(let k=0;k<=4;k++){x.beginPath();x.moveTo(k*128,0);x.lineTo(k*128,512);x.stroke();x.beginPath();x.moveTo(0,k*128);x.lineTo(512,k*128);x.stroke();}for(let n=0;n<2600;n++){x.fillStyle='rgba(255,255,255,'+(Math.random()*.08)+')';x.fillRect(Math.random()*512,Math.random()*512,1.4,1.4);}const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(26,26);const fl=new THREE.Mesh(new THREE.CircleGeometry(72,64),new THREE.MeshStandardMaterial({map:tex,color:0xffffff,roughness:.22,metalness:.72}));fl.rotation.x=-Math.PI/2;fl.position.y=.012;scene.add(fl);[[6,0x00e676,.95],[9.2,0xff0033,.9],[14,0xffffff,.4],[20,0x00e676,.35]].forEach(function(r){const ring=new THREE.Mesh(new THREE.TorusGeometry(r[0],.045,8,110),new THREE.MeshBasicMaterial({color:r[1],transparent:true,opacity:r[2]}));ring.rotation.x=Math.PI/2;ring.position.y=.04;scene.add(ring);});for(let s=0;s<8;s++){const a=s/8*Math.PI*2;const line=new THREE.Mesh(new THREE.BoxGeometry(.09,.02,7.6),new THREE.MeshBasicMaterial({color:s%2?0xff0033:0x00e676,transparent:true,opacity:.55}));line.position.set(Math.cos(a)*10.1,.035,Math.sin(a)*10.1);line.rotation.y=-a+Math.PI/2;scene.add(line);}})(); /* --- Detailed buildings: framed windows, setbacks, rooftops, neon edges --- */ function winTex(){const c=document.createElement('canvas');c.width=256;c.height=512;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,256,0);g.addColorStop(0,'#0c0c13');g.addColorStop(.5,'#171722');g.addColorStop(1,'#0a0a10');x.fillStyle=g;x.fillRect(0,0,256,512);const cols=['#ffd9a0','#ffffff','#b9ffd9','#00e676','#ff5b74','#ff0033'];for(let r=0;r<22;r++)for(let col=0;col<7;col++){const px=14+col*34,py=14+r*22;x.fillStyle='rgba(255,255,255,.16)';x.fillRect(px-2,py-2,24,15);if(Math.random()<.52){x.fillStyle=cols[Math.floor(Math.random()*cols.length)];x.globalAlpha=.55+Math.random()*.45;x.fillRect(px,py,20,11);x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.35)';x.fillRect(px+9,py,2,11);}else{x.fillStyle='#05050a';x.fillRect(px,py,20,11);}}const t=new THREE.CanvasTexture(c);return t;} const facadeMats=[0,1,2].map(function(){return new THREE.MeshStandardMaterial({map:winTex(),roughness:.55,metalness:.35});}); const roofMat=new THREE.MeshStandardMaterial({color:0x14141d,roughness:.7,metalness:.4}); for(let i=0;i<30;i++){const a=i/30*Math.PI*2+Math.random()*.14;const rad=36+Math.random()*24;const w=4.5+Math.random()*4,d=4.5+Math.random()*4,h=11+Math.random()*24;const bx=Math.cos(a)*rad,bz=Math.sin(a)*rad;const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),facadeMats[i%3]);b.position.set(bx,h/2,bz);b.lookAt(0,h/2,0);scene.add(b);const sb=new THREE.Mesh(new THREE.BoxGeometry(w*.68,h*.22,d*.68),facadeMats[(i+1)%3]);sb.position.set(bx,h+h*.11,bz);sb.lookAt(0,h+h*.11,0);scene.add(sb);const topY=h+h*.22;const rb=new THREE.Mesh(new THREE.BoxGeometry(w*.4,1,d*.4),roofMat);rb.position.set(bx,topY+.5,bz);scene.add(rb);const ac=new THREE.Mesh(new THREE.BoxGeometry(1,.7,1),roofMat);ac.position.set(bx+w*.22,topY+.35,bz+d*.18);scene.add(ac);const ant=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,3.4,6),roofMat);ant.position.set(bx-w*.2,topY+1.7,bz);scene.add(ant);const bc=new THREE.Mesh(new THREE.SphereGeometry(.17,10,10),new THREE.MeshBasicMaterial({color:i%3?0xff0033:0x00e676}));bc.position.set(bx-w*.2,topY+3.45,bz);scene.add(bc);const strip=new THREE.Mesh(new THREE.BoxGeometry(.09,h*.92,.09),new THREE.MeshBasicMaterial({color:i%2?0x00e676:0xff0033}));const inward=.52;strip.position.set(bx-Math.cos(a)*d*inward+w*.34,h/2,bz-Math.sin(a)*d*inward);scene.add(strip);} /* --- Neon signs, streetlights, hologram rings --- */ function sign(txt,col,ang,y,rad){const c=document.createElement('canvas');c.width=1024;c.height=256;const x=c.getContext('2d');x.font='800 150px Poppins, Arial';x.textAlign='center';x.textBaseline='middle';x.shadowColor=col;x.shadowBlur=42;x.fillStyle=col;x.fillText(txt,512,132);x.shadowBlur=14;x.fillStyle='#ffffff';x.globalAlpha=.85;x.fillText(txt,512,132);const m=new THREE.Mesh(new THREE.PlaneGeometry(13,3.25),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,side:THREE.DoubleSide}));m.position.set(Math.cos(ang)*rad,y,Math.sin(ang)*rad);m.lookAt(0,y,0);scene.add(m);} sign('REFAT','#ff0033',.6,15,33);sign('CODEVWARE','#00e676',2.5,17,35);sign('THREE.JS','#ffffff',4.4,14,33);sign('PORTFOLIO','#00e676',5.7,18,36); function glowSprite(col,scale){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,2,64,64,64);g.addColorStop(0,col);g.addColorStop(.35,col);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:.55,depthWrite:false}));s.scale.set(scale,scale,1);return s;} for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const px=Math.cos(a)*12.6,pz=Math.sin(a)*12.6;const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,3.4,8),roofMat);pole.position.set(px,1.7,pz);scene.add(pole);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.17,12,12),new THREE.MeshBasicMaterial({color:i%2?0xd8ffe9:0xffffff}));bulb.position.set(px,3.5,pz);scene.add(bulb);const gl=glowSprite(i%2?'rgba(0,230,118,.9)':'rgba(255,255,255,.9)',2.6);gl.position.set(px,3.5,pz);scene.add(gl);} const holo1=new THREE.Mesh(new THREE.TorusGeometry(3.3,.035,10,90),new THREE.MeshBasicMaterial({color:0x00e676,transparent:true,opacity:.85}));holo1.rotation.x=Math.PI/2;holo1.position.y=5.4;scene.add(holo1); const holo2=new THREE.Mesh(new THREE.TorusGeometry(2.6,.028,10,80),new THREE.MeshBasicMaterial({color:0xff0033,transparent:true,opacity:.8}));holo2.rotation.x=Math.PI/2;holo2.position.y=5.4;scene.add(holo2); window.__holo=[holo1,holo2];
-
-  /* ---------- Movement: WASD walk, Space jump, drag to orbit ---------- */
-  const keys = {};
-  addEventListener("keydown", e=>{ keys[e.code]=true;
-    if(e.code==="Space"){ e.preventDefault(); jump(); }});
-  addEventListener("keyup",   e=> keys[e.code]=false);
-
-  let vy = 0, grounded = true;                       // jump physics
-  function jump(){ if(grounded){ vy = 7.2; grounded = false; } }
-
-  let yaw = 0, pitch = .32, dragging = false, px = 0, py = 0;   // camera orbit
-  addEventListener("pointerdown", e=>{ if(e.target.closest("a,button,nav")) return;
-    dragging = true; px = e.clientX; py = e.clientY; });
-  addEventListener("pointerup", ()=> dragging = false);
-  let mouseNX = 0, mouseNY = 0;                       // normalised cursor position
-  addEventListener("pointermove", e=>{
-    mouseNX = (e.clientX/innerWidth - .5) * 2;
-    mouseNY = (e.clientY/innerHeight - .5) * 2;
-    if(!dragging) return;
-    yaw   -= (e.clientX-px)*.005;
-    pitch  = Math.max(.08, Math.min(1.1, pitch + (e.clientY-py)*.004));
-    px = e.clientX; py = e.clientY;
-  });
-
-  // Touch: tap = jump (simple, for phones)
-  addEventListener("touchstart", e=>{ if(!e.target.closest("a,button,nav")) jump(); }, { passive:true });
-
-  /* ---------- Scroll: camera drifts closer as you read ---------- */
-  let scrollMix = 0;
-  addEventListener("scroll", ()=>{
-    const max = document.body.scrollHeight - innerHeight;
-    scrollMix = max > 0 ? scrollY/max : 0;
-  }, { passive:true });
-
-  /* ---------- Animation loop ---------- */
-  const clockT = new THREE.Clock();
-  let walkPhase = 0;
-  const camTarget = new THREE.Vector3();
-
-  function animate(){
-    requestAnimationFrame(animate);
-    const dt = Math.min(clockT.getDelta(), .05);
-    const t  = clockT.elapsedTime;
-
-    // Walk direction relative to camera yaw
-    const fwd = (keys.KeyW||keys.ArrowUp?1:0) - (keys.KeyS||keys.ArrowDown?1:0);
-    const str = (keys.KeyD||keys.ArrowRight?1:0) - (keys.KeyA||keys.ArrowLeft?1:0);
-    const moving = fwd!==0 || str!==0;
-    if(moving){
-      const ang = Math.atan2(str, fwd) + yaw;
-      const speed = 5.2;
-      guy.position.x += Math.sin(ang)*speed*dt;
-      guy.position.z += Math.cos(ang)*speed*dt;
-      // Keep him inside the space
-      const d = Math.hypot(guy.position.x, guy.position.z);
-      if(d > 34){ guy.position.x *= 34/d; guy.position.z *= 34/d; }
-      // Face the way he walks (smooth turn)
-      let diff = ang - guy.rotation.y;
-      diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-      guy.rotation.y += diff * Math.min(1, dt*10);
-      walkPhase += dt*11;
-    }
-    // Limb swing while walking, gentle idle otherwise
-    const swing = moving ? Math.sin(walkPhase)*.75 : Math.sin(t*1.6)*.06;
-    legL.rotation.x =  swing;  legR.rotation.x = -swing;
-    armL.rotation.x = -swing*.8; armR.rotation.x = swing*.8;
-    head.rotation.y = Math.sin(t*.7)*.14;                       // looks around
-    body.position.y = 1.5 + (moving ? Math.abs(Math.sin(walkPhase))*.07
-                                     : Math.sin(t*2)*.035);    // bob
-
-    // Jump + gravity + landing squash
-    if(!grounded){
-      vy -= 20*dt; guy.position.y += vy*dt;
-      armL.rotation.z = 2.5; armR.rotation.z = -2.5;            // arms up in the air
-      if(guy.position.y <= 0){ guy.position.y = 0; grounded = true;
-        gsap.fromTo(guy.scale, {y:.82,x:1.12,z:1.12}, {y:1,x:1,z:1,duration:.45,ease:"elastic.out(1,.45)"});
-        armL.rotation.z = .16; armR.rotation.z = -.16; }
-    }
-    core.scale.setScalar(1 + Math.sin(t*4)*.18);                // pulsing chest core
-
-    // World life: floaters bob + spin, dust drifts, arches breathe
-    floaters.forEach(f=>{
-      f.mesh.position.y = f.baseY + Math.sin(t*f.speed + f.phase)*.45;
-      f.mesh.rotation.x += dt*.35; f.mesh.rotation.y += dt*.5;
-    });
-    dust.rotation.y = t*.016;
-    
-    key.intensity = 2.1 + Math.sin(t*1.7)*.35;
-
-    // Camera: orbit around the character, follows him, scroll pulls in
-    const dist = 9.5 - scrollMix*3;
-    // Cursor = head movement: view turns toward where you point (VR feel)
-    const lookYaw = yaw - mouseNX*.85, lookPitch = Math.max(.05, pitch + mouseNY*.45);
-    camTarget.set(guy.position.x, 2.1, guy.position.z);
-    const desired = new THREE.Vector3(
-      guy.position.x + Math.sin(lookYaw)*Math.cos(lookPitch)*dist,
-      2.1 + Math.sin(lookPitch)*dist,
-      guy.position.z + Math.cos(lookYaw)*Math.cos(lookPitch)*dist
-    );
-    camera.position.lerp(desired, Math.min(1, dt*4.5));   // smooth head-like motion
-    camera.lookAt(camTarget);
-    spot.target = guy;
-
-    renderer.render(scene, camera);
-  }
-  animate();
-
-  addEventListener("resize", ()=>{
-    camera.aspect = innerWidth/innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(innerWidth, innerHeight);
-  });
-
-  /* ---------- Preloader, then hero reveal ---------- */
-  gsap.registerPlugin(ScrollTrigger);
-  const pct = document.getElementById("loadPct");
-  const load = { v:0 };
-  gsap.to(load, { v:100, duration:1.4, ease:"power2.inOut",
-    onUpdate:()=> pct.textContent = Math.round(load.v) + "%",
-    onComplete:()=>{
-      gsap.to("#loader", { yPercent:-100, duration:.8, ease:"power4.inOut",
-        onComplete:()=> document.getElementById("loader").remove() });
-      gsap.from("h1", { y:90, opacity:0, duration:1.1, delay:.35, ease:"power4.out" });
-      gsap.from(".tag,.lead,.cta", { y:34, opacity:0, duration:.9, delay:.55, stagger:.12, ease:"power3.out" });
-      gsap.from("header,.hud,.sound", { opacity:0, duration:1, delay:.8 });
-    }});
-  // Section reveals on scroll
-  gsap.utils.toArray("section:not(:first-child)").forEach(sec=>{
-    gsap.from(sec.children, { y:60, opacity:0, duration:1, stagger:.1, ease:"power3.out",
-      scrollTrigger:{ trigger:sec, start:"top 72%" }});
-  });
-
-  /* ---------- Dhaka clock + sound toggle (ambient hum via WebAudio) ---------- */
-  const clockEl = document.getElementById("clock");
-  setInterval(()=>{ clockEl.textContent =
-    new Date().toLocaleTimeString("en-GB",{ timeZone:"Asia/Dhaka", hour:"2-digit", minute:"2-digit" });
-  }, 1000);
-
-  let audio = null;
-  document.getElementById("soundBtn").addEventListener("click", function(){
-    this.classList.toggle("off");
-    if(!audio){                                   // build a soft synth hum on first click
-      audio = new (window.AudioContext||window.webkitAudioContext)();
-      const osc = audio.createOscillator(), gain = audio.createGain();
-      osc.type = "sine"; osc.frequency.value = 55; gain.gain.value = .05;
-      const lfo = audio.createOscillator(), lfoGain = audio.createGain();
-      lfo.frequency.value = .18; lfoGain.gain.value = 14;
-      lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
-      osc.connect(gain); gain.connect(audio.destination);
-      osc.start(); lfo.start(); audio._gain = gain;
-    }
-    audio._gain.gain.value = this.classList.contains("off") ? 0 : .05;
-  });
-})();
-</script>
+  <!-- The card: name and one description line, nothing else -->
+  <main class="card">
+    <h1>MD Refat Sheikh</h1>
+    <p>Creative Web Developer from Bangladesh — building interactive, animated web experiences with Three.js, GSAP and Next.js.</p>
+  </main>
 </body>
 </html>
