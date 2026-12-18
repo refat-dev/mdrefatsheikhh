@@ -36,8 +36,8 @@ interface EarthConfig {
 
 const CONFIG: EarthConfig = {
   radius: 11,
-  offsetY: -8.6,
-  cameraZ: 19,
+  offsetY: -9.4,
+  cameraZ: 16,
   rotationSpeed: 0.032,
   // Night-time: sun mostly behind the planet, thin dawn terminator on the right limb.  sunDirection: new THREE.Vector3(1.35, 0.18, -0.55).normalize(),
   textures: {
