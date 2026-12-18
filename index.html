@@ -386,8 +386,8 @@
   // Legs (pivot at hip so they can swing)
   const legL = new THREE.Group(), legR = new THREE.Group();
   legL.position.set(-.22,.95,0); legR.position.set(.22,.95,0);
-  legL.add(part(new THREE.CapsuleGeometry ? new THREE.CylinderGeometry(.15,.18,.9,12)
-                                           : new THREE.CylinderGeometry(.15,.18,.9,12), suitD, 0,-.45,0));
+  legL.add(part(new THREE.CylinderGeometry(.15,.18,.9,12)
+                                           , suitD, 0,-.45,0));
   legR.add(part(new THREE.CylinderGeometry(.15,.18,.9,12), suitD, 0,-.45,0));
   legL.add(part(new THREE.BoxGeometry(.3,.16,.48), eyeMat, 0,-.92,.08));   // red shoes
   legR.add(part(new THREE.BoxGeometry(.3,.16,.48), eyeMat, 0,-.92,.08));
