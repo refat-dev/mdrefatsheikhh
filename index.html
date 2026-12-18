@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- MD Refat Sheikh — glass card over a real, moving Earth from space -->
-<!-- Background video: NASA "Time-lapse Earth Flyover from NASA Astronaut in Space" (ISS time-lapse, public domain) via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Time-lapse_Earth_Flyover_from_NASA_Astronaut_in_Space.webm -->
-<!-- Poster photo: NASA Expedition 30 ISS-30 night lights, public domain via Wikimedia Commons -->
+<!-- MD Refat Sheikh — glass card over a real Earth horizon, with parallax -->
+<!-- Background photo: NASA Expedition 30, ISS-30 Night lights of Ireland and the UK (28 Mar 2012), public domain via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:ISS-30_Night_lights_of_the_cities_of_Ireland_and_the_United_Kingdom.jpg -->
+<!-- Original code. No video, no 3D: a static image made alive with scroll + mouse parallax and a slow Ken Burns drift. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
@@ -13,29 +13,39 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet" />
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
-    min-height: 100vh;
-    display: grid;
-    place-items: center;
-    padding: 24px;
-    overflow: hidden;
+    /* Tall page so the parallax has room to move */
+    min-height: 180vh;
     font-family: "Poppins", sans-serif;
     color: #ffffff;
     background: #02040a;
+    overflow-x: hidden;
   }
-  /* Real Earth time-lapse video, fullscreen and always moving */
-  .earth {
+  /* Fixed Earth layer: oversized so parallax never reveals an edge.
+     JS moves this wrapper; the inner layer does the Ken Burns drift. */
+  .earth-wrap {
     position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 72% 68%;    /* Crop out ISS hardware on the left: zoom into the Earth side of the frame */    transform: scale(2.05);    transform-origin: 84% 74%;
+    inset: -12%;
+    z-index: 0;
+    will-change: transform;
   }
-  /* Subtle twinkling stars over the video */
+  .earth {
+    position: absolute;
+    inset: 0;
+    background: url("https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/ISS-30_Night_lights_of_the_cities_of_Ireland_and_the_United_Kingdom.jpg/1920px-ISS-30_Night_lights_of_the_cities_of_Ireland_and_the_United_Kingdom.jpg") center 60% / cover no-repeat;
+    animation: drift 55s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  @keyframes drift {
+    from { transform: scale(1.03) translate(0, 0); }
+    to   { transform: scale(1.16) translate(-1.8%, -2.4%); }
+  }
+  /* Subtle twinkling stars */
   .stars {
     position: fixed;
     inset: 0;
+    z-index: 1;
     background-image:
       radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,.9), transparent 60%),
       radial-gradient(1px 1px at 28% 8%, rgba(255,255,255,.7), transparent 60%),
@@ -47,17 +57,26 @@
     pointer-events: none;
   }
   @keyframes twinkle { from { opacity: .4; } to { opacity: .95; } }
-  /* Gentle darkening so the card and text stay readable */
+  /* Gentle darkening for readability */
   .shade {
     position: fixed;
     inset: 0;
-    background: radial-gradient(760px 520px at 50% 46%, rgba(0,0,0,.14), rgba(0,0,0,.5) 78%);
+    z-index: 2;
+    background: radial-gradient(760px 520px at 50% 46%, rgba(0,0,0,.12), rgba(0,0,0,.48) 78%);
     pointer-events: none;
+  }
+  /* Sticky stage keeps the card centred while the background parallaxes */
+  .stage {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
   }
   /* Centred dark glassmorphism card */
   .card {
-    position: relative;
-    z-index: 1;
     max-width: 620px;
     width: 100%;
     text-align: center;
@@ -69,6 +88,7 @@
     border-radius: 22px;
     box-shadow: 0 30px 80px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .18);
     animation: pop .7s cubic-bezier(.2, .9, .25, 1.2) both;
+    will-change: transform;
   }
   @keyframes pop {
     from { opacity: 0; transform: translateY(22px) scale(.96); }
@@ -88,25 +108,52 @@
     line-height: 1.75;
     color: rgba(255, 255, 255, .84);
   }
+  .hint {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px;
+    letter-spacing: .32em;
+    color: rgba(255, 255, 255, .55);
+    animation: bob 2.2s ease-in-out infinite;
+  }
+  @keyframes bob { 0%,100% { transform: translate(-50%,0); } 50% { transform: translate(-50%,8px); } }
 </style>
 </head>
 <body>
-  <!-- Real NASA ISS Earth time-lapse: muted, autoplaying, looping -->
-  <video class="earth" autoplay muted loop playsinline preload="auto"
-    poster="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/ISS-30_Night_lights_of_the_cities_of_Ireland_and_the_United_Kingdom.jpg/1920px-ISS-30_Night_lights_of_the_cities_of_Ireland_and_the_United_Kingdom.jpg">
-    <source src="https://upload.wikimedia.org/wikipedia/commons/2/24/Time-lapse_Earth_Flyover_from_NASA_Astronaut_in_Space.webm" type="video/webm" />
-  </video>
+  <div class="earth-wrap" id="earthWrap" aria-hidden="true"><div class="earth"></div></div>
   <div class="stars" aria-hidden="true"></div>
   <div class="shade" aria-hidden="true"></div>
-  <!-- The card: name and one description line, nothing else -->
-  <main class="card">
-    <h1>MD Refat Sheikh</h1>
-    <p>Creative Web Developer from Bangladesh — building interactive, animated web experiences with Three.js, GSAP and Next.js.</p>
-  </main>
+  <div class="stage">
+    <!-- The card: name and one description line, nothing else -->
+    <main class="card" id="card">
+      <h1>MD Refat Sheikh</h1>
+      <p>Creative Web Developer from Bangladesh — building interactive, animated web experiences with Three.js, GSAP and Next.js.</p>
+    </main>
+    <div class="hint" aria-hidden="true">SCROLL</div>
+  </div>
   <script>
-    // Nudge autoplay in case the browser needs a second attempt.
-    var v = document.querySelector('.earth');
-    if (v) { v.muted = true; var p = v.play(); if (p) p.catch(function () {}); }
+    // Parallax: background drifts slower than the foreground on scroll,
+    // plus a gentle mouse-move offset. Smoothed with lerp + rAF.
+    (function () {
+      var wrap = document.getElementById('earthWrap');
+      var card = document.getElementById('card');
+      var tx = 0, ty = 0, cx = 0, cy = 0;
+      window.addEventListener('mousemove', function (e) {
+        tx = (e.clientX / window.innerWidth - .5) * -26;
+        ty = (e.clientY / window.innerHeight - .5) * -18;
+      }, { passive: true });
+      function frame() {
+        cx += (tx - cx) * .045;
+        cy += (ty - cy) * .045;
+        var scrollShift = window.scrollY * .28; // background moves slower
+        wrap.style.transform = 'translate3d(' + cx + 'px,' + (cy - scrollShift) + 'px,0)';
+        card.style.transform = 'translate3d(' + (-cx * .35) + 'px,' + (-cy * .35) + 'px,0)';
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
   </script>
 </body>
 </html>
