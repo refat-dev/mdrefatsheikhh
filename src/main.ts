@@ -39,7 +39,7 @@ const CONFIG: EarthConfig = {
   offsetY: -8.6,
   cameraZ: 19,
   rotationSpeed: 0.032,
-  sunDirection: new THREE.Vector3(1.15, 0.32, 0.42).normalize(),
+  // Night-time: sun mostly behind the planet, thin dawn terminator on the right limb.  sunDirection: new THREE.Vector3(1.35, 0.18, -0.55).normalize(),
   textures: {
     day: 'https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg',
     night: 'https://unpkg.com/three-globe/example/img/earth-night.jpg',
@@ -111,10 +111,10 @@ function createStarfield(count: number): THREE.Points {
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   const material = new THREE.PointsMaterial({
     color: 0xcfe6ff,
-    size: 0.55,
+    size: 0.85,
     sizeAttenuation: true,
     transparent: true,
-    opacity: 0.9,
+    opacity: 1,
   });
   return new THREE.Points(geometry, material);
 }
@@ -163,12 +163,12 @@ function initEarthScene(canvas: HTMLCanvasElement, config: EarthConfig): void {
       'varying vec3 vNormal;',
       'void main() {',
       '  float intensity = dot(normalize(vNormal), sunDirection);',
-      '  float mixAmt = smoothstep(-0.18, 0.38, intensity);',
+      '  float mixAmt = smoothstep(-0.04, 0.2, intensity);',
       '  vec3 day = texture2D(dayMap, vUv).rgb * (0.35 + 0.85 * max(intensity, 0.0));',
-      '  vec3 night = texture2D(nightMap, vUv).rgb * 1.35;',
+      '  vec3 night = texture2D(nightMap, vUv).rgb * 2.0;',
       '  vec3 col = mix(night, day, mixAmt);',
       '  float terminator = smoothstep(0.28, 0.0, abs(intensity - 0.02));',
-      '  col += vec3(1.0, 0.45, 0.18) * terminator * 0.16;',
+      '  col += vec3(1.0, 0.45, 0.18) * terminator * 0.3;',
       '  gl_FragColor = vec4(col, 1.0);',
       '}',
     ].join('\n'),
@@ -185,20 +185,20 @@ function initEarthScene(canvas: HTMLCanvasElement, config: EarthConfig): void {
     new THREE.MeshLambertMaterial({
       map: cloudTex,
       transparent: true,
-      opacity: 0.5,
+      opacity: 0.32,
       depthWrite: false,
     }),
   );
   earthGroup.add(clouds);
 
-  scene.add(new THREE.AmbientLight(0x8899bb, 0.55));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.25);
+  scene.add(new THREE.AmbientLight(0x5a76b8, 0.38));
+  const sun = new THREE.DirectionalLight(0xbfd4ff, 0.9);
   sun.position.copy(config.sunDirection).multiplyScalar(60);
   scene.add(sun);
 
-  earthGroup.add(createAtmosphere(config.radius + 0.28, 3.2, 0.9, THREE.FrontSide));
-  earthGroup.add(createAtmosphere(config.radius + 1.15, 4.5, 1.15, THREE.BackSide));
-  scene.add(createStarfield(2600));
+  earthGroup.add(createAtmosphere(config.radius + 0.28, 3.2, 1.3, THREE.FrontSide));
+  earthGroup.add(createAtmosphere(config.radius + 1.15, 4.5, 1.65, THREE.BackSide));
+  scene.add(createStarfield(4200));
 
   // Interaction: drag to rotate, mouse parallax on the camera.
   const state: InteractionState = {
