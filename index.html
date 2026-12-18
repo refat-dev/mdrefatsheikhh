@@ -1,41 +1,77 @@
 <!DOCTYPE html>
-<!-- MD Refat Sheikh — minimal glassmorphism name card on black -->
+<!-- MD Refat Sheikh — glass card over a real Earth horizon from space -->
+<!-- Background photo: NASA Expedition 30, ISS-30 Night lights of Ireland and the UK (28 Mar 2012), public domain via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:ISS-30_Night_lights_of_the_cities_of_Ireland_and_the_United_Kingdom.jpg -->
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>MD Refat Sheikh</title>
 <meta name="description" content="MD Refat Sheikh — Creative Web Developer from Bangladesh." />
-<!-- Poppins from Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet" />
 <style>
-  /* Soft deep-black page with a subtle radial glow */
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     min-height: 100vh;
     display: grid;
     place-items: center;
     padding: 24px;
+    overflow: hidden;
     font-family: "Poppins", sans-serif;
     color: #ffffff;
-    background:
-      radial-gradient(720px 460px at 50% 38%, rgba(255, 255, 255, .08), transparent 62%),
-      #0a0a0f;
+    background: #02040a;
   }
-  /* Centred glassmorphism popup card */
+  /* Real Earth horizon photo, slowly drifting (Ken Burns) so it feels alive */
+  .earth {
+    position: fixed;
+    inset: -6%;
+    background: url("https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/ISS-30_Night_lights_of_the_cities_of_Ireland_and_the_United_Kingdom.jpg/2560px-ISS-30_Night_lights_of_the_cities_of_Ireland_and_the_United_Kingdom.jpg") center 62% / cover no-repeat;
+    animation: drift 60s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  @keyframes drift {
+    from { transform: scale(1.02) translate(0, 0); }
+    to   { transform: scale(1.14) translate(-1.6%, -2.2%); }
+  }
+  /* Subtle twinkling stars over the photo */
+  .stars {
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,.9), transparent 60%),
+      radial-gradient(1px 1px at 28% 8%, rgba(255,255,255,.7), transparent 60%),
+      radial-gradient(1.5px 1.5px at 44% 22%, rgba(190,240,255,.9), transparent 60%),
+      radial-gradient(1px 1px at 63% 12%, rgba(255,255,255,.8), transparent 60%),
+      radial-gradient(1.5px 1.5px at 78% 26%, rgba(255,255,255,.75), transparent 60%),
+      radial-gradient(1px 1px at 90% 9%, rgba(190,240,255,.85), transparent 60%),
+      radial-gradient(1px 1px at 6% 38%, rgba(255,255,255,.6), transparent 60%),
+      radial-gradient(1.5px 1.5px at 95% 40%, rgba(255,255,255,.65), transparent 60%);
+    animation: twinkle 4.5s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes twinkle { from { opacity: .45; } to { opacity: 1; } }
+  /* Gentle darkening so the card and text stay readable */
+  .shade {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(760px 520px at 50% 46%, rgba(0,0,0,.18), rgba(0,0,0,.52) 78%);
+    pointer-events: none;
+  }
+  /* Centred dark glassmorphism card */
   .card {
+    position: relative;
+    z-index: 1;
     max-width: 620px;
     width: 100%;
     text-align: center;
     padding: clamp(40px, 8vw, 72px) clamp(28px, 7vw, 64px);
-    background: rgba(255, 255, 255, .07);
+    background: rgba(8, 12, 22, .52);
     backdrop-filter: blur(18px) saturate(1.4);
     -webkit-backdrop-filter: blur(18px) saturate(1.4);
-    border: 1px solid rgba(255, 255, 255, .18);
-    border-radius: 28px;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .22);
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 22px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .18);
     animation: pop .7s cubic-bezier(.2, .9, .25, 1.2) both;
   }
   @keyframes pop {
@@ -48,16 +84,20 @@
     line-height: 1.12;
     letter-spacing: -.01em;
     margin-bottom: 18px;
+    text-shadow: 0 4px 28px rgba(0, 0, 0, .55);
   }
   p {
     font-size: clamp(15px, 2.6vw, 18px);
     font-weight: 400;
     line-height: 1.75;
-    color: rgba(255, 255, 255, .78);
+    color: rgba(255, 255, 255, .84);
   }
 </style>
 </head>
 <body>
+  <div class="earth" aria-hidden="true"></div>
+  <div class="stars" aria-hidden="true"></div>
+  <div class="shade" aria-hidden="true"></div>
   <!-- The card: name and one description line, nothing else -->
   <main class="card">
     <h1>MD Refat Sheikh</h1>
