@@ -32,7 +32,7 @@
        01 · DESIGN TOKENS
        ============================================================ */
     :root{
-      --bg:#05070d;
+      --bg:#02050c;--blue:#5596f5;--desk:#323f59;--amber:#ffb35c;
       --ink:#eaf7ff;
       --muted:#93a9bd;
       --cyan:#00f0ff;
@@ -106,7 +106,7 @@
        ============================================================ */
     .shell{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:0 clamp(20px,5vw,56px)}
     header{position:fixed;top:0;left:0;right:0;z-index:60;mix-blend-mode:difference}
-    .nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+    .nav{display:flex;align-items:center;justify-content:space-between;padding:22px clamp(20px,5vw,56px)}
     .logo{font-family:var(--display);font-weight:800;letter-spacing:.08em;font-size:1.05rem}
     .logo em{font-style:normal;color:var(--cyan)}
     .nav-links{display:flex;gap:clamp(16px,3.4vw,38px);font-family:var(--mono);font-size:.74rem;letter-spacing:.22em;text-transform:uppercase}
@@ -123,7 +123,7 @@
     .hero-meta::before{content:"";width:44px;height:1px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
     .pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 14px var(--lime);animation:pulse 1.7s ease-in-out infinite}
     @keyframes pulse{50%{opacity:.35;transform:scale(.7)}}
-    h1{font-family:var(--display);font-weight:800;text-transform:uppercase;line-height:.92;letter-spacing:-.01em;margin:26px 0 8px;font-size:clamp(3.4rem,11.5vw,10.2rem)}
+    h1{font-family:var(--display);font-weight:800;text-transform:uppercase;line-height:.92;letter-spacing:-.01em;margin:26px 0 8px;font-size:clamp(3rem,9.2vw,8.8rem)}
     .line-mask{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
     .split{display:inline-block;white-space:nowrap}
     .char{display:inline-block;will-change:transform}
@@ -247,7 +247,7 @@
       .reveal{opacity:1;transform:none}
       .marquee-track{animation:none}
     }
-  </style>
+    /* ============================================================        15 · REFERENCE LAYER — 3D desk at night (Dribbble-inspired)        Warm lamp glow, light beam, LED sign, flip clock, desk HUD        ============================================================ */     .hero::before{content:"";position:absolute;top:-18%;right:-12%;width:62vw;height:62vw;pointer-events:none;background:radial-gradient(circle,rgba(255,179,92,.20),rgba(255,140,60,.06) 42%,transparent 68%)}     .hero::after{content:"";position:absolute;top:-10%;left:38%;width:34vw;height:120%;pointer-events:none;transform:rotate(14deg);background:linear-gradient(90deg,transparent,rgba(85,150,245,.10),rgba(221,221,237,.05),transparent);filter:blur(6px)}     .hero>*{position:relative;z-index:1}     .led-sign{display:inline-flex;align-items:center;gap:10px;margin-left:18px;padding:7px 16px;border-radius:8px;border:1px solid rgba(255,179,92,.55);background:rgba(20,12,4,.72);color:#ffc98a;font-family:var(--mono);font-size:.72rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;box-shadow:0 0 22px rgba(255,160,60,.35),inset 0 0 14px rgba(255,160,60,.22);text-shadow:0 0 10px rgba(255,180,90,.9);animation:ledFlicker 4.5s linear infinite}     @keyframes ledFlicker{0%,96%,100%{opacity:1}97%{opacity:.55}98%{opacity:1}99%{opacity:.7}}     .desk-hud{margin-top:58px;border-top:1px solid var(--line);padding-top:24px;display:flex;align-items:center;justify-content:space-between;gap:26px;flex-wrap:wrap}     .desk-hud .explore{font-family:var(--mono);font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}     .desk-keys{display:flex;gap:clamp(14px,3vw,34px);flex-wrap:wrap;font-family:var(--mono);font-size:.8rem;color:#c9d8e8}     .desk-keys a{display:inline-flex;align-items:center;gap:9px;transition:color .25s}     .desk-keys a:hover{color:var(--cyan)}     .key{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;border:1px solid rgba(221,221,237,.4);border-bottom-width:3px;background:linear-gradient(180deg,#1a2438,#0a101e);color:#fff;font-size:.78rem;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.5)}     .flip-clock{display:flex;gap:8px;align-items:center;font-family:var(--mono)}     .flip-clock b{display:grid;place-items:center;min-width:52px;padding:9px 0;border-radius:9px;background:linear-gradient(180deg,#141c2e 49%,#0a0f1c 51%);border:1px solid rgba(221,221,237,.22);color:#fff;font-size:1.35rem;letter-spacing:.08em;box-shadow:0 10px 26px rgba(0,0,0,.55)}     .flip-clock i{font-style:normal;color:var(--muted)}     .crt{border:1px solid rgba(85,150,245,.35);border-radius:18px;padding:24px 26px;background:linear-gradient(180deg,rgba(10,20,38,.78),rgba(4,8,18,.86));box-shadow:inset 0 0 42px rgba(85,150,245,.14),0 24px 60px rgba(0,0,0,.5);position:relative;overflow:hidden}     .crt::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px)}     @media(max-width:720px){.led-sign{margin:14px 0 0}.desk-hud{justify-content:flex-start}}     /* Pegboard wall behind the works, sticky note included */     .projects{background-image:radial-gradient(rgba(221,221,237,.13) 1.6px,transparent 1.8px);background-size:26px 26px;border:1px solid var(--line);border-radius:28px;padding:26px;background-color:rgba(8,12,22,.45)}     .card.wide::after{content:"hi :)";position:absolute;top:26px;left:26px;padding:16px 20px;background:#e8dfae;color:#2a2410;font-family:var(--mono);font-weight:700;transform:rotate(-6deg);box-shadow:0 14px 30px rgba(0,0,0,.5);border-radius:3px}   </style>
 </head>
 <body>
   <!-- ===== Fixed atmosphere layers (decorative) ===== -->
@@ -287,14 +287,14 @@
          HERO
          ========================================================== -->
     <section class="hero">
-      <p class="hero-meta hero-fade"><span class="pulse-dot"></span> Creative Web Developer — Bangladesh</p>
+      <p class="hero-meta hero-fade"><span class="pulse-dot"></span> Creative Web Developer — Bangladesh <span class="led-sign">● Available for work<
       <h1 aria-label="MD Refat Sheikh">
         <span class="line-mask"><span class="split">MD REFAT</span></span>
         <span class="line-mask"><span class="split outline">SHEIKH</span></span>
       </h1>
       <div class="hero-sub">
         <div>
-          <p class="role hero-fade"><span id="typed"></span><span class="caret" aria-hidden="true"></span></p>
+          <p class="role hero-fade crt"><span id="typed"></span><span class="caret" aria-hidden="true"></span></p>
           <p class="hero-copy hero-fade">I engineer <strong>animated, award-level websites</strong> — real-time 3D, shader effects and motion design that make brands impossible to ignore.</p>
         </div>
         <div class="cta-row hero-fade">
@@ -302,7 +302,7 @@
           <a class="btn magnetic" href="https://github.com/refat-dev" target="_blank" rel="noopener" data-hover><span>GitHub ↗</span></a>
         </div>
       </div>
-      <p class="scroll-hint hero-fade">Scroll to explore</p>
+      <!-- Desk HUD: numbered keys jump to sections, like exploring a 3D desk -->       <div class="desk-hud hero-fade">         <span class="explore">Explore the desk</span>         <nav class="desk-keys" aria-label="Desk navigation">           <a href="#about" data-hover><span class="key">1</span>About</a>           <a href="#skills" data-hover><span class="key">2</span>Skills</a>           <a href="#projects" data-hover><span class="key">3</span>Works</a>           <a href="#contact" data-hover><span class="key">4</span>Message</a>           <a href="https://github.com/refat-dev" target="_blank" rel="noopener" data-hover><span class="key">5</span>GitHub</a>         </nav>         <div class="flip-clock" aria-hidden="true"><b id="clock-h">00</b><i>:</i><b id="clock-m">00</b></div>       </div>
     </section>
   </main>
 
@@ -787,7 +787,7 @@
       }));
       scene.add(particles);
 
-      /* ----- Grid floor fading into fog ----- */
+      /* ----- Rain: streaks falling past the window ----- */       var RAIN = 900;       var rainPos = new Float32Array(RAIN * 3);       for (var ri = 0; ri < RAIN; ri++) {         rainPos[ri * 3] = (Math.random() - 0.5) * 30;         rainPos[ri * 3 + 1] = Math.random() * 16 - 4;         rainPos[ri * 3 + 2] = -6 - Math.random() * 8;       }       var rainGeo = new THREE.BufferGeometry();       rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPos, 3));       var rain = new THREE.Points(rainGeo, new THREE.PointsMaterial({         color: 0x5596f5, size: 0.055, transparent: true, opacity: 0.5,         blending: THREE.AdditiveBlending, depthWrite: false       }));       scene.add(rain);        /* ----- Grid floor fading into fog ----- */
       var grid = new THREE.GridHelper(90, 90, 0x00f0ff, 0x123a4d);
       grid.position.y = -3.6;
       grid.material.transparent = true;
@@ -883,7 +883,7 @@
         pGeo.attributes.position.needsUpdate = true;
         particles.rotation.y = t * 0.014;
 
-        // Grid drifts toward the viewer for a sense of travel
+        // Rain falls and recycles, like a rainy city window at night         var rainArr = rainGeo.attributes.position.array;         for (var rj = 0; rj < RAIN; rj++) {           rainArr[rj * 3 + 1] -= 0.14;           rainArr[rj * 3] -= 0.018;           if (rainArr[rj * 3 + 1] < -4) rainArr[rj * 3 + 1] = 12;         }         rainGeo.attributes.position.needsUpdate = true;          // Grid drifts toward the viewer for a sense of travel
         grid.position.z = (t * 0.55) % 1;
 
         // Camera: mouse parallax + scroll dolly through the scene
@@ -896,7 +896,7 @@
       animate();
     })();
 
-    /* ---------- Footer year ---------- */
+    /* ---------- Desk HUD: live flip clock + keys 1–5 ----------        Inspired by exploring a 3D desk: number keys jump to sections. */     (function deskHud() {       function pad(n) { return (n < 10 ? "0" : "") + n; }       function tickClock() {         var now = new Date();         var h = document.getElementById("clock-h");         var m = document.getElementById("clock-m");         if (h) h.textContent = pad(now.getHours());         if (m) m.textContent = pad(now.getMinutes());       }       tickClock();       setInterval(tickClock, 10000);       var stops = { "1": "#about", "2": "#skills", "3": "#projects", "4": "#contact" };       addEventListener("keydown", function (e) {         if (e.metaKey || e.ctrlKey || e.altKey) return;         if (e.key === "5") { window.open("https://github.com/refat-dev", "_blank"); return; }         var target = stops[e.key] && document.querySelector(stops[e.key]);         if (!target) return;         if (lenis) lenis.scrollTo(target, { offset: -70 });         else target.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth" });       });     })();      /* ---------- Footer year ---------- */
     document.getElementById("year").textContent = new Date().getFullYear();
   </script>
 </body>
