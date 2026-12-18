@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MD Refat Sheikh — Web Developer</title>
+<meta name="description" content="Portfolio of MD Refat Sheikh, a web developer from Bangladesh specialising in HTML, CSS, JavaScript, WordPress and local SEO.">
+<style>
+:root{--bg:#0b1020;--panel:#121a33;--panel2:#16213f;--text:#eef2ff;--muted:#aab6d3;--accent:#5eead4;--accent2:#818cf8;--line:rgba(255,255,255,.1);--radius:18px}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(900px 500px at 85% -10%,rgba(129,140,248,.35),transparent 60%),radial-gradient(800px 450px at -10% 20%,rgba(94,234,212,.22),transparent 60%),var(--bg);color:var(--text);line-height:1.65}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1060px;margin:0 auto;padding:0 22px}
+header{position:sticky;top:0;z-index:10;background:rgba(11,16,32,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.1rem;color:var(--text);letter-spacing:.02em}
+.logo span{color:var(--accent)}
+.nav-links{display:flex;gap:22px;flex-wrap:wrap}
+.nav-links a{color:var(--muted);font-weight:600;font-size:.95rem}
+.nav-links a:hover{color:var(--text);text-decoration:none}
+.hero{padding:96px 0 72px;text-align:left}
+.eyebrow{display:inline-block;padding:6px 14px;border:1px solid var(--line);border-radius:999px;color:var(--accent);font-size:.85rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:rgba(94,234,212,.08)}
+h1{font-size:clamp(2.4rem,6vw,4.2rem);line-height:1.08;margin:22px 0 10px;letter-spacing:-.02em}
+h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.role{font-size:clamp(1.15rem,2.6vw,1.5rem);color:var(--muted);font-weight:600}
+.intro{max-width:680px;margin:20px 0 32px;color:var(--muted);font-size:1.05rem}
+.btns{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-block;padding:13px 26px;border-radius:999px;font-weight:700;border:1px solid var(--line)}
+.btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#0b1020;border:none}
+.btn.primary:hover{text-decoration:none;opacity:.92}
+.btn.ghost{color:var(--text);background:rgba(255,255,255,.04)}
+.btn.ghost:hover{text-decoration:none;border-color:var(--accent)}
+section{padding:64px 0}
+h2{font-size:clamp(1.7rem,3.5vw,2.3rem);margin-bottom:8px;letter-spacing:-.01em}
+.sub{color:var(--muted);max-width:640px;margin-bottom:34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:26px;transition:transform .2s ease,border-color .2s ease}
+.card:hover{transform:translateY(-4px);border-color:rgba(94,234,212,.5)}
+.card h3{margin-bottom:10px;font-size:1.15rem}
+.card p{color:var(--muted);font-size:.97rem}
+.tag{display:inline-block;margin-bottom:14px;padding:4px 12px;border-radius:999px;background:rgba(129,140,248,.15);color:#c7d2fe;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.skills{display:flex;flex-wrap:wrap;gap:12px}
+.skill{padding:12px 20px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-weight:700}
+.skill small{display:block;font-weight:500;color:var(--muted);font-size:.8rem}
+.about p{color:var(--muted);max-width:760px;margin-bottom:16px;font-size:1.03rem}
+.about strong{color:var(--text)}
+.contact-box{background:linear-gradient(135deg,rgba(94,234,212,.14),rgba(129,140,248,.16));border:1px solid var(--line);border-radius:24px;padding:44px 34px;text-align:center}
+.contact-box p{color:var(--muted);max-width:560px;margin:12px auto 28px}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:.92rem}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:none}
+@media(max-width:640px){.hero{padding:64px 0 48px}section{padding:48px 0}.nav-links{gap:14px}.contact-box{padding:34px 22px}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<nav aria-label="Main navigation">
+<a class="logo" href="#top">MD Refat <span>Sheikh</span></a>
+<div class="nav-links">
+<a href="#about">About</a>
+<a href="#skills">Skills</a>
+<a href="#projects">Projects</a>
+<a href="#contact">Contact</a>
+</div>
+</nav>
+</div>
+</header>
+<main id="top" class="wrap">
+<section class="hero">
+<span class="eyebrow">Web Developer · Bangladesh</span>
+<h1>Hi, I am <span class="grad">MD Refat Sheikh</span></h1>
+<p class="role">I build clean, fast websites that help businesses get found and grow online.</p>
+<p class="intro">I am a web developer from Bangladesh working with HTML, CSS, JavaScript and WordPress, with a special focus on local SEO — making sure local businesses show up where their customers are searching.</p>
+<div class="btns">
+<a class="btn primary" href="#projects">View my projects</a>
+<a class="btn ghost" href="https://github.com/refat-dev" target="_blank" rel="noopener">GitHub profile</a>
+</div>
+</section>
+<section id="about" class="about reveal">
+<h2>About me</h2>
+<p class="sub">A developer who cares about both how a site looks and how well it performs.</p>
+<p>I design and build <strong>responsive, modern websites</strong> for small businesses, creators and local brands. My work combines solid front-end development with practical search visibility, so a finished site is not only polished but also discoverable.</p>
+<p>From hand-coded landing pages to full WordPress builds and local listing optimisation, I focus on clear design, fast loading and content that speaks directly to the people a business wants to reach.</p>
+</section>
+<section id="skills" class="reveal">
+<h2>Skills</h2>
+<p class="sub">The tools and services I use to take a website from idea to live.</p>
+<div class="skills">
+<span class="skill">HTML<small>Semantic, accessible markup</small></span>
+<span class="skill">CSS<small>Responsive, modern layouts</small></span>
+<span class="skill">JavaScript<small>Interactive front-end features</small></span>
+<span class="skill">WordPress<small>Business sites and blogs</small></span>
+<span class="skill">Local SEO<small>Listings, citations and visibility</small></span>
+</div>
+</section>
+<section id="projects" class="reveal">
+<h2>Projects</h2>
+<p class="sub">A selection of work and experiments I am currently building.</p>
+<div class="grid">
+<article class="card">
+<span class="tag">Chrome Extension</span>
+<h3>AI Browser Agent</h3>
+<p>A Chrome extension that brings an AI assistant into the browser, helping users get tasks done on the web faster and with less manual effort.</p>
+</article>
+<article class="card">
+<span class="tag">Video Series</span>
+<h3>LIFE REWIRED</h3>
+<p>A video series exploring technology, habits and building a better digital life — practical ideas presented in a clear, engaging format.</p>
+</article>
+<article class="card">
+<span class="tag">Local SEO</span>
+<h3>Local Listing &amp; Citation Work</h3>
+<p>Helping local businesses appear accurately and consistently across directories and maps, improving their chances of being found by nearby customers.</p>
+</article>
+</div>
+</section>
+<section id="contact" class="reveal">
+<div class="contact-box">
+<h2>Let us build something</h2>
+<p>Have a project in mind, or want a website that brings in local customers? You can find me and my work on GitHub.</p>
+<a class="btn primary" href="https://github.com/refat-dev" target="_blank" rel="noopener">github.com/refat-dev</a>
+</div>
+</section>
+</main>
+<footer>
+<div class="wrap" style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap">
+<span>© <span id="year">2026</span> MD Refat Sheikh</span>
+<span>Web Developer · Bangladesh · <a href="https://github.com/refat-dev" target="_blank" rel="noopener">GitHub</a></span>
+</div>
+</footer>
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+var observer = new IntersectionObserver(function(entries){
+entries.forEach(function(entry){
+if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target);}
+});
+},{threshold:0.12});
+document.querySelectorAll('.reveal').forEach(function(el){observer.observe(el);});
+</script>
+</body>
+</html>
