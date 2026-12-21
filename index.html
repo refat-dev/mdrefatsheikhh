@@ -219,12 +219,18 @@
        5. HEADER + HERO — the big teal block at the top of the page
        ====================================================================== */
 
-    /* Teal background block wrapping the header and hero */
+    /* Teal background block wrapping the header and hero.
+       Only sideways overflow is clipped (the decorative arcs are wider
+       than the block); vertical overflow stays visible so the portrait
+       arch can overlap into the Skills section below instead of being
+       cut off flat at the bottom edge of the teal block. */
     .hero-block {
       background: var(--teal);
       color: #fff;
       position: relative;
-      overflow: hidden;
+      overflow: hidden;          /* fallback for older browsers */
+      overflow-x: clip;
+      overflow-y: visible;
     }
 
     /* Decorative concentric arcs rising from the bottom of the block */
@@ -238,6 +244,9 @@
         transparent 0 34px,
         rgba(255, 255, 255, 0.055) 34px 35px
       );
+      /* The arc layer extends below the block; clip it to the part that
+         lies inside the block so the arcs never spill over Skills */
+      clip-path: inset(0 0 76.7% 0);
       pointer-events: none;
     }
 
@@ -318,16 +327,24 @@
       transform: translateY(-2px);
     }
 
+    /* Sized so every icon looks visually equal next to the wide
+       Upwork wordmark (which is short but stretches sideways) */
     .socials svg {
-      width: 1.05rem;
-      height: 1.05rem;
+      width: 1.3rem;
+      height: 1.3rem;
       fill: #fff;
     }
 
-    /* Wordmark-style icons (Upwork / Fiverr) need extra width to read well */
+    /* Wordmark-style icons (Upwork) need extra width to read well */
     .socials svg.wide {
       width: 1.65rem;
       height: 1.65rem;
+    }
+
+    /* Header GitHub icon sits alone, so it runs slightly larger */
+    .socials-header svg {
+      width: 1.45rem;
+      height: 1.45rem;
     }
 
     /* Hamburger button — only visible on small screens (see §12) */
@@ -402,7 +419,7 @@
       border-radius: 999px;
       overflow: hidden;
       background: var(--yellow);
-      margin-bottom: -7.5rem;    /* negative margin = overlaps into Skills */
+      margin-bottom: -5rem;      /* negative margin = overlaps into Skills */
       box-shadow: 0 30px 60px rgba(4, 40, 33, 0.28);
       position: relative;
       z-index: 3;
@@ -443,7 +460,7 @@
        ====================================================================== */
     .skills {
       /* Extra top padding leaves room for the overlapping portrait arch */
-      padding: 12.5rem 0 1rem;
+      padding: 10rem 0 1rem;
     }
 
     .skill-row {
@@ -895,11 +912,11 @@
       }
 
       .arch {
-        margin-bottom: -6rem;
+        margin-bottom: -4rem;
       }
 
       .skills {
-        padding-top: 10rem;
+        padding-top: 8rem;
       }
 
       /* No stagger offset once columns get narrow */
@@ -973,7 +990,7 @@
 
       .arch {
         justify-self: center;
-        margin-bottom: -5rem;
+        margin-bottom: -3.5rem;
         width: min(19rem, 78vw);
       }
 
@@ -1328,6 +1345,9 @@
        Facebook, Instagram, YouTube and X.
        - Header shows GitHub only; the footer shows all of them.
        - "wide: true" marks wordmark-style icons that need extra width.
+       - Fiverr uses the short "fi" symbol (not the full wordmark);
+         its path is the "fi" letters from the official logo, scaled
+         up and centered in the 24×24 icon box via "transform".
        - TODO: replace the Upwork / Fiverr homepage URLs with the real
          profile links when they are available.
        ====================================================================== */
@@ -1345,8 +1365,9 @@
       {
         name: 'Fiverr',
         href: 'https://www.fiverr.com/', /* TODO: real profile link */
-        wide: true,
-        path: 'M23.004 15.588a.995.995 0 1 0 .002-1.99.995.995 0 0 0-.002 1.99zm-.996-3.705h-.85c-.546 0-.84.41-.84 1.092v2.466h-1.61v-3.558h-.684c-.547 0-.84.41-.84 1.092v2.466h-1.61v-4.874h1.61v.74c.264-.574.626-.74 1.163-.74h1.972v.74c.264-.574.625-.74 1.162-.74h.527v1.316zm-6.786 1.501h-3.359c.088.546.43.858 1.006.858.43 0 .732-.175.83-.487l1.425.4c-.351.848-1.22 1.364-2.255 1.364-1.748 0-2.549-1.355-2.549-2.515 0-1.14.703-2.505 2.45-2.505 1.856 0 2.471 1.384 2.471 2.408 0 .224-.01.37-.02.477zm-1.562-.945c-.04-.42-.342-.81-.889-.81-.508 0-.81.225-.908.81h1.797zM7.508 15.44h1.416l1.767-4.874h-1.62l-.86 2.837-.878-2.837H5.72l1.787 4.874zm-6.6 0H2.51v-3.558h1.524v3.558h1.591v-4.874H2.51v-.302c0-.332.235-.536.606-.536h.918V8.412H2.85c-1.162 0-1.943.712-1.943 1.755v.4H0v1.316h.908v3.558z'
+        /* "fi" symbol only — same size as the other social icons */
+        transform: 'translate(4.7 -19) scale(2.6)',
+        path: 'M.908 15.44H2.51v-3.558h1.524v3.558h1.591v-4.874H2.51v-.302c0-.332.235-.536.606-.536h.918V8.412H2.85c-1.162 0-1.943.712-1.943 1.755v.4H0v1.316h.908v3.558z'
       },
       {
         name: 'GitHub',
@@ -1382,10 +1403,14 @@
      */
     function socialLink(social) {
       const wideClass = social.wide ? ' class="wide"' : '';
+      /* Optional transform (used by the Fiverr "fi" symbol to scale
+         and center it inside the 24×24 icon box) */
+      const transform = social.transform
+        ? ' transform="' + social.transform + '"' : '';
       return '<a href="' + social.href + '" target="_blank" rel="noopener"'
            + ' aria-label="' + social.name + '" title="' + social.name + '">'
            + '<svg viewBox="0 0 24 24"' + wideClass + ' aria-hidden="true">'
-           + '<path d="' + social.path + '"/></svg></a>';
+           + '<path d="' + social.path + '"' + transform + '/></svg></a>';
     }
 
     /* Header: GitHub icon only */
