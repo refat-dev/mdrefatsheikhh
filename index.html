@@ -298,7 +298,7 @@
     .nav-links a {
       font-size: 0.86rem;
       font-weight: 500;
-      padding: 0.7rem 0.2rem;
+      padding: 0.85rem 0.2rem;   /* comfortable tap target */
       opacity: 0.92;
       transition: opacity 0.2s, color 0.2s;
     }
@@ -310,13 +310,14 @@
     /* ----- Social icon buttons (GitHub in header, all icons in footer) ----- */
     .socials {
       display: flex;
+      flex-wrap: wrap;           /* footer icons wrap instead of clipping */
       gap: 0.35rem;
       align-items: center;
     }
 
     .socials a {
-      width: 2.5rem;
-      height: 2.5rem;
+      width: 2.75rem;            /* comfortable 44px tap target */
+      height: 2.75rem;
       display: grid;
       place-items: center;
       border-radius: 50%;
@@ -433,7 +434,7 @@
       object-position: 50% 18%;  /* keep the face in frame */
     }
 
-    /* ----- Right column: three headline stats ----- */
+    /* ----- Right column: four headline stats ----- */
     .stats {
       text-align: right;
       padding-bottom: 6.5rem;
@@ -573,6 +574,7 @@
       position: absolute;
       left: 1.4rem;
       bottom: 3.6rem;
+      max-width: calc(100% - 2.8rem); /* label can never run off the card */
       background: #101613;
       color: #fff;
       font-weight: 700;
@@ -588,6 +590,8 @@
       position: absolute;
       left: 1.4rem;
       bottom: 1.4rem;
+      max-width: calc(100% - 2.8rem); /* label can never run off the card */
+      line-height: 1.4;
       background: #101613;
       color: #fff;
       font-size: 0.78rem;
@@ -860,6 +864,63 @@
     }
 
     /* ======================================================================
+       11B. FLOATING WHATSAPP BUTTON — fixed to the bottom-right corner,
+            stays visible ("stuck") while scrolling the whole page.
+            Sits above the phone's bottom bar via the safe-area offset.
+       ====================================================================== */
+    .whatsapp-float {
+      position: fixed;
+      right: 1.25rem;
+      bottom: calc(1.25rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      z-index: 50;
+      width: 3.5rem;
+      height: 3.5rem;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #25d366;       /* WhatsApp brand green */
+      box-shadow: 0 10px 26px rgba(4, 40, 33, 0.32);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .whatsapp-float:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px rgba(4, 40, 33, 0.38);
+    }
+    .whatsapp-float:focus-visible {
+      outline: 3px solid var(--yellow);
+      outline-offset: 3px;
+    }
+    .whatsapp-float svg {
+      width: 1.8rem;
+      height: 1.8rem;
+      fill: #fff;
+    }
+
+    /* Slightly smaller and tighter to the corner on phones,
+       so it never covers form fields or card labels awkwardly */
+    @media (max-width: 760px) {
+      .whatsapp-float {
+        right: 1rem;
+        bottom: calc(1rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        width: 3.25rem;
+        height: 3.25rem;
+      }
+      .whatsapp-float svg {
+        width: 1.65rem;
+        height: 1.65rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .whatsapp-float {
+        transition: none;
+      }
+      .whatsapp-float:hover {
+        transform: none;
+      }
+    }
+
+    /* ======================================================================
        12. SCROLL-REVEAL ANIMATION — elements with .reveal slide up into
            place when they enter the screen (driven by JavaScript below)
        ====================================================================== */
@@ -884,10 +945,33 @@
     }
 
     /* ======================================================================
-       13. RESPONSIVE — tablet (≤1020px) and phone (≤760px) layouts
+       13. RESPONSIVE — small desktop (≤1200px), tablet (≤1020px),
+           large phone (≤760px) and small phone (≤480px) layouts.
+
+           Hero rule at every width: the portrait arch only overlaps the
+           Skills section on wide desktop, where the stats sit in their
+           own side column. As soon as the stats move into a row below
+           the arch (≤1020px), the arch's negative margin is removed, so
+           it can never cover "Featured projects" / "Countries served".
        ====================================================================== */
 
-    /* ----- Tablet: stack hero stats, 3-column skills, single-column blocks ----- */
+    /* ----- Small desktop / landscape tablet: keep the 3-column hero,
+           but scale the name and buttons so nothing squeezes the arch -- */
+    @media (max-width: 1200px) {
+      .hero h1 {
+        font-size: clamp(3.2rem, 6vw, 5.6rem);
+      }
+
+      .hero-cta .btn {
+        padding-inline: 1.35rem;
+      }
+
+      .nav-links {
+        gap: 2.2rem;
+      }
+    }
+
+    /* ----- Tablet: stats become a row under hero text + portrait ----- */
     @media (max-width: 1020px) {
       .skill-row {
         grid-template-columns: repeat(3, 1fr);
@@ -895,33 +979,63 @@
 
       .hero {
         grid-template-columns: 1fr auto;
+        align-items: center;
+        column-gap: 2rem;
+        row-gap: 0;
       }
 
-      /* Stats become a full-width row under the hero text + portrait */
-      .stats {
-        grid-column: 1 / -1;
-        grid-template-columns: repeat(3, auto);
-        justify-content: space-between;
-        justify-items: start;
-        text-align: left;
-        padding-bottom: 2.5rem;
+      /* Grid children may shrink instead of pushing past the edge */
+      .hero > *,
+      .stat {
+        min-width: 0;
       }
 
       .hero-left {
-        padding-bottom: 3rem;
+        padding-bottom: 0;
       }
 
+      /* No overlap from here down: the stats row sits below the arch,
+         so the arch ends cleanly inside the teal block */
       .arch {
-        margin-bottom: -4rem;
+        margin-bottom: 0;
       }
 
+      /* Stats: full-width row, separated by a hairline, every label
+         and number fully inside the content column */
+      .stats {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(4, auto);
+        justify-content: space-between;
+        justify-items: start;
+        text-align: left;
+        width: 100%;
+        margin-top: 2.6rem;
+        padding: 2.1rem 0 2.8rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.16);
+      }
+
+      .stat:last-child {
+        text-align: right;
+        justify-self: end;
+      }
+
+      /* Arch no longer overlaps Skills, so the big top gap goes away */
       .skills {
-        padding-top: 8rem;
+        padding-top: 4.5rem;
       }
 
       /* No stagger offset once columns get narrow */
       .project-col.offset {
         margin-top: 0;
+      }
+
+      /* Heading takes the full width; the empty spacer column goes */
+      .projects-head {
+        grid-template-columns: 1fr;
+        margin-bottom: 2.4rem;
+      }
+      .projects-head > div:last-child {
+        display: none;
       }
 
       .about-grid,
@@ -930,8 +1044,25 @@
         gap: 2.8rem;
       }
 
+      /* Form keeps a readable measure instead of stretching full width */
+      .contact form {
+        max-width: 34rem;
+        width: 100%;
+      }
+
+      .service {
+        padding: 2.1rem 1.6rem;
+      }
+    }
+
+    /* ----- Narrow tablet: services stack, menu links move closer ----- */
+    @media (max-width: 860px) {
       .service-row {
         grid-template-columns: 1fr;
+      }
+
+      .nav-links {
+        gap: 1.6rem;
       }
     }
 
@@ -939,6 +1070,11 @@
     @media (max-width: 760px) {
       .wrap {
         width: calc(100% - 2.4rem);
+      }
+
+      .nav {
+        gap: 0.6rem;
+        padding: 1.1rem 0;
       }
 
       /* Header menu hides behind the hamburger; .open (JS toggle) shows it */
@@ -951,25 +1087,33 @@
         background: var(--teal-deep);
         flex-direction: column;
         gap: 0;
-        padding: 0.6rem 1.2rem 1.2rem;
+        padding: 0.4rem 1.2rem 1rem;
         z-index: 20;
+        box-shadow: 0 24px 40px rgba(4, 40, 33, 0.35);
       }
       header .nav-links.open {
         display: flex;
       }
       header .nav-links a {
-        display: block;
-        padding: 0.85rem 0.2rem;
+        display: flex;
+        align-items: center;
+        min-height: 3rem;        /* comfortable tap target */
+        padding: 0.7rem 0.2rem;
         border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      header .nav-links li:last-child a {
+        border-bottom: 0;
       }
 
       .burger {
         display: grid;
         place-items: center;
+        flex: none;
       }
 
       header .socials {
         display: flex;
+        flex-wrap: nowrap;
         margin-left: auto;
       }
 
@@ -977,38 +1121,77 @@
         position: relative;      /* anchor for the dropdown menu */
       }
 
-      /* Hero stacks: text, then centered portrait, then stats row */
+      /* Hero stacks: text, then centered portrait, then stats row.
+         Each block is in normal flow — nothing overlaps anything. */
       .hero {
         grid-template-columns: 1fr;
-        padding-top: 1.6rem;
+        padding-top: 1.4rem;
         justify-items: start;
+        row-gap: 1.9rem;
       }
 
       .hero-left {
-        padding-bottom: 1.6rem;
+        padding-bottom: 0;
+        width: 100%;
+      }
+
+      .hello {
+        margin-bottom: 0.7rem;
+      }
+
+      .hero h1 {
+        font-size: clamp(3rem, 15vw, 4.3rem);
+      }
+
+      .scribble {
+        margin: 0.7rem 0 1.1rem;
+      }
+
+      .hero-cta {
+        margin-top: 1.8rem;
+        width: 100%;
+      }
+
+      /* Both buttons share the row evenly and never wrap awkwardly */
+      .hero-cta .btn {
+        flex: 1 1 0;
+        justify-content: center;
+        padding-inline: 0.8rem;
+        white-space: nowrap;
       }
 
       .arch {
         justify-self: center;
-        margin-bottom: -3.5rem;
-        width: min(19rem, 78vw);
+        margin-bottom: 0;        /* stats below stay fully visible */
+        width: min(18rem, 76vw);
       }
 
+      /* Stats: 2×2 grid inside the wrap, labels wrap to two
+         lines and the numbers stay aligned under them */
       .stats {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 1rem;
-        padding: 1.8rem 0 2.2rem;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.4rem 1rem;
+        margin-top: 0;
+        padding: 1.7rem 0 2.4rem;
+      }
+
+      .stat small {
+        font-size: 0.74rem;
+        line-height: 1.4;
+        min-height: 2.8em;       /* two label lines = aligned numbers */
       }
 
       .stat b {
         font-size: 1.7rem;
       }
-      .stat small {
-        font-size: 0.74rem;
+
+      .stat:last-child {
+        text-align: left;
+        justify-self: start;
       }
 
       .skills {
-        padding-top: 8.5rem;
+        padding-top: 4rem;
       }
 
       .skill-row {
@@ -1016,13 +1199,76 @@
         gap: 1rem;
       }
 
-      .projects-head,
-      .project-grid {
-        grid-template-columns: 1fr;
+      .skill {
+        padding: 1.7rem 0.6rem 1.4rem;
+      }
+
+      .skill .icon {
+        width: 2.9rem;
+        height: 2.9rem;
+        margin-bottom: 0.9rem;
       }
 
       .section {
         padding: 4.5rem 0;
+      }
+
+      .projects-foot {
+        text-align: center;
+      }
+
+      /* Project labels sit a little tighter to the card edges */
+      .project .tag {
+        left: 1.1rem;
+        bottom: 3.4rem;
+        max-width: calc(100% - 2.2rem);
+        font-size: 0.85rem;
+      }
+      .project .cat {
+        left: 1.1rem;
+        bottom: 1.1rem;
+        max-width: calc(100% - 2.2rem);
+        font-size: 0.72rem;
+      }
+
+      .about-grid,
+      .contact-grid {
+        gap: 2.4rem;
+      }
+
+      .exp-item {
+        padding: 1.4rem 0;
+      }
+
+      .service-row {
+        margin-top: 2.4rem;
+        gap: 1.2rem;
+      }
+
+      .service {
+        padding: 1.9rem 1.5rem;
+      }
+
+      .service .num {
+        font-size: 2.1rem;
+        top: 0.9rem;
+        right: 1.2rem;
+      }
+
+      /* Contact portrait centers under the invitation text */
+      .contact .arch {
+        margin: 2.2rem auto 0;
+        width: min(15rem, 68vw);
+      }
+
+      .contact form {
+        max-width: none;
+      }
+
+      /* Full-width submit button: easy to tap, clearly the action */
+      .contact form .btn {
+        width: 100%;
+        justify-content: center;
       }
 
       /* Footer centers and stacks; its menu stays a visible row */
@@ -1030,6 +1276,8 @@
         flex-direction: column;
         text-align: center;
         justify-content: center;
+        gap: 1.1rem;
+        padding: 2.2rem 0 1.4rem;
       }
 
       .foot .nav-links {
@@ -1039,14 +1287,76 @@
         flex-direction: row;
         flex-wrap: wrap;
         justify-content: center;
+        gap: 0.4rem 1.4rem;
         padding: 0;
       }
       .foot .nav-links a {
         border: 0;
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+        padding: 0.5rem 0.2rem;
       }
 
       .foot .socials {
         display: flex;
+        justify-content: center;
+      }
+    }
+
+    /* ----- Large phone / small tablet: skills get a third column,
+           project cards stack only once they would get too narrow --- */
+    @media (min-width: 561px) and (max-width: 760px) {
+      .skill-row {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      /* Wide enough here for all four stats in one row */
+      .stats {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .project-grid {
+        grid-template-columns: 1fr;
+        gap: 1.6rem;
+      }
+
+      .project-col {
+        gap: 1.6rem;
+      }
+    }
+
+    /* ----- Small phone: tighten type and spacing one more step ----- */
+    @media (max-width: 480px) {
+      .section {
+        padding: 3.8rem 0;
+      }
+
+      .section h2 {
+        font-size: clamp(1.7rem, 8.5vw, 2.1rem);
+      }
+
+      .role {
+        letter-spacing: 0.18em;
+      }
+
+      .stats {
+        gap: 0.7rem;
+      }
+
+      .stat b {
+        font-size: 1.5rem;
+      }
+
+      .skill h3 {
+        font-size: 0.82rem;
+      }
+
+      .foot-bottom {
+        padding-inline: 0.5rem;
+        line-height: 1.7;
       }
     }
   </style>
@@ -1109,7 +1419,8 @@
 
         <div class="hero-cta">
           <a class="btn btn-yellow" href="#showcase">View My Work</a>
-          <a class="btn btn-ghost" href="#contacts">Hire Me</a>
+          <!-- Hire Me opens WhatsApp chat (wa.me link with Refat's number) -->
+          <a class="btn btn-ghost" id="hireMe" href="https://wa.me/8801768994472" target="_blank" rel="noopener">Hire Me</a>
         </div>
       </div>
 
@@ -1122,8 +1433,9 @@
       <!-- Right: headline stats -->
       <div class="stats">
         <div class="stat"><small>Technologies I use</small><b>15+</b></div>
-        <div class="stat"><small>Featured projects</small><b>10</b></div>
+        <div class="stat"><small>Featured projects</small><b>16+</b></div>
         <div class="stat"><small>Countries served</small><b>03</b></div>
+        <div class="stat"><small>Years of experience</small><b>03</b></div>
       </div>
     </div>
   </div>
@@ -1279,11 +1591,11 @@
       <form id="contactForm" class="reveal" novalidate>
         <div class="field">
           <label for="fName">Your Name</label>
-          <input id="fName" name="name" type="text" placeholder="John Smith" required>
+          <input id="fName" name="name" type="text" placeholder="MD Refat Sheikh" required>
         </div>
         <div class="field">
           <label for="fEmail">Your Email</label>
-          <input id="fEmail" name="email" type="email" placeholder="john@example.com" required>
+          <input id="fEmail" name="email" type="email" placeholder="refatsheikh9347@gmail.com" required>
         </div>
         <div class="field">
           <label for="fMsg">Your Message</label>
@@ -1332,6 +1644,17 @@
   <!-- /FOOTER -->
 
   <!-- ========================================================================
+       FLOATING WHATSAPP BUTTON — fixed bottom-right, visible across the
+       whole website while scrolling. Opens a WhatsApp chat with Refat.
+       ======================================================================== -->
+  <a class="whatsapp-float" href="https://wa.me/8801768994472"
+     target="_blank" rel="noopener"
+     aria-label="Chat with Refat on WhatsApp" title="Chat on WhatsApp">
+    <!-- Original WhatsApp brand icon -->
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+  </a>
+
+  <!-- ========================================================================
        JAVASCRIPT — data lists + rendering + interactions.
        Everything dynamic on the page is defined here as plain data first,
        then rendered into the empty containers in the HTML above.
@@ -1341,15 +1664,13 @@
 
     /* ======================================================================
        1. SOCIAL LINKS
-       Original brand icons (SVG paths) for: Upwork, Fiverr, GitHub,
-       Facebook, Instagram, YouTube and X.
+       Original brand icons (SVG paths) for: Upwork, Fiverr, WhatsApp,
+       GitHub, Facebook, Instagram, YouTube and X.
        - Header shows GitHub only; the footer shows all of them.
        - "wide: true" marks wordmark-style icons that need extra width.
        - Fiverr uses the short "fi" symbol (not the full wordmark);
          its path is the "fi" letters from the official logo, scaled
          up and centered in the 24×24 icon box via "transform".
-       - TODO: replace the Upwork / Fiverr homepage URLs with the real
-         profile links when they are available.
        ====================================================================== */
 
     /* Shared username for Facebook / Instagram / YouTube / X */
@@ -1358,16 +1679,21 @@
     const SOCIALS = [
       {
         name: 'Upwork',
-        href: 'https://www.upwork.com/', /* TODO: real profile link */
+        href: 'https://www.upwork.com/freelancers/~013846006fa1bded4d',
         wide: true,
         path: 'M18.561 13.158c-1.102 0-2.135-.467-3.074-1.227l.228-1.076.008-.042c.207-1.143.849-3.06 2.839-3.06 1.492 0 2.703 1.212 2.703 2.703-.001 1.489-1.212 2.702-2.704 2.702zm0-8.14c-2.539 0-4.51 1.649-5.31 4.366-1.22-1.834-2.148-4.036-2.687-5.892H7.828v7.112c-.002 1.406-1.141 2.546-2.547 2.548-1.405-.002-2.543-1.143-2.545-2.548V3.492H0v7.112c0 2.914 2.37 5.303 5.281 5.303 2.913 0 5.283-2.389 5.283-5.303v-1.19c.529 1.107 1.182 2.229 1.974 3.221l-1.673 7.873h2.797l1.213-5.71c1.063.679 2.285 1.109 3.686 1.109 3 0 5.439-2.452 5.439-5.45 0-3-2.439-5.439-5.439-5.439z'
       },
       {
         name: 'Fiverr',
-        href: 'https://www.fiverr.com/', /* TODO: real profile link */
+        href: 'https://www.fiverr.com/refat_prowp', /* public profile */
         /* "fi" symbol only — same size as the other social icons */
         transform: 'translate(4.7 -19) scale(2.6)',
         path: 'M.908 15.44H2.51v-3.558h1.524v3.558h1.591v-4.874H2.51v-.302c0-.332.235-.536.606-.536h.918V8.412H2.85c-1.162 0-1.943.712-1.943 1.755v.4H0v1.316h.908v3.558z'
+      },
+      {
+        name: 'WhatsApp',
+        href: 'https://wa.me/8801768994472',
+        path: 'M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z'
       },
       {
         name: 'GitHub',
@@ -1430,8 +1756,8 @@
        ====================================================================== */
     const SKILLS = [
       { name: 'Illustrator', pct: '95%', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbDpzcGFjZT0icHJlc2VydmUiIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cGF0aCBmaWxsPSIjMzAwIiBkPSJNMjIuNyAxLjZoODIuN2MxMi41IDAgMjIuNyAxMC4xIDIyLjcgMjIuN3Y3OS41YzAgMTIuNS0xMC4xIDIyLjctMjIuNyAyMi43SDIyLjdDMTAuMSAxMjYuNCAwIDExNi4zIDAgMTAzLjdWMjQuM0MwIDExLjcgMTAuMSAxLjYgMjIuNyAxLjYiLz48cGF0aCBmaWxsPSIjZmY5YTAwIiBkPSJNNjEuOSA3Ni4zSDQybC00IDEyLjVjLS4xLjUtLjUuOC0xIC43SDI3Yy0uNiAwLS43LS4zLS42LTFsMTcuMi00OS40Yy4yLS41LjMtMS4xLjUtMS44LjItMS4xLjMtMi4zLjMtMy41LS4xLS4zLjItLjUuNC0uNmgxMy44Yy40IDAgLjYuMi43LjRsMTkuNSA1NC45Yy4yLjYgMCAuOS0uNS45SDY3LjFjLS40LjEtLjctLjItLjktLjZ6TTQ1LjEgNjUuNGgxMy41Yy0uMy0xLjEtLjctMi41LTEuMi0zLjgtLjUtMS40LTEtMy0xLjQtNC42LS41LTEuNy0xLTMuMy0xLjUtNC45LS41LTEuNy0xLTMuMi0xLjQtNC43LS40LTEuNS0uOC0yLjktMS4yLTQuMmgtLjFjLS41IDIuMy0xLjEgNC42LTEuOCA2LjktLjggMi42LTEuNiA1LjItMi41IDcuOS0uOCAyLjctMS42IDUuMi0yLjQgNy40bTQ1LjYtMjIuN2MtMS44LjEtMy41LS42LTQuNy0xLjktMS4yLTEuMy0xLjktMy4xLTEuOC00LjktLjEtMS44LjYtMy41IDEuOS00LjcgMS4zLTEuMiAzLTEuOSA0LjctMS45IDIuMSAwIDMuNy42IDQuOSAxLjkgMS4yIDEuMyAxLjggMyAxLjggNC43LjEgMS44LS42IDMuNi0xLjkgNC45LTEuMyAxLjMtMy4xIDItNC45IDEuOW0tNiA0Ni4zVjQ3LjljMC0uNS4yLS43LjctLjdIOTZjLjUgMCAuNy4zLjcuN1Y4OWMwIC42LS4yLjktLjcuOUg4NS41Yy0uNS0uMS0uOC0uNC0uOC0uOSIvPjwvc3ZnPgo=' },
-      { name: 'Photoshop',   pct: '97%', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cGF0aCBmaWxsPSIjMDAxZTM2IiBkPSJNMjIuNjY3IDEuNmg4Mi42NjZDMTE3Ljg2NyAxLjYgMTI4IDExLjczMyAxMjggMjQuMjY3djc5LjQ2NmMwIDEyLjUzNC0xMC4xMzMgMjIuNjY3LTIyLjY2NyAyMi42NjdIMjIuNjY3QzEwLjEzMyAxMjYuNCAwIDExNi4yNjcgMCAxMDMuNzMzVjI0LjI2N0MwIDExLjczMyAxMC4xMzMgMS42IDIyLjY2NyAxLjZaIi8+PHBhdGggZmlsbD0iIzMxYThmZiIgZD0iTTQ1Ljg2NyAzMy4zMzNjLTEuNiAwLTMuMiAwLTQuODUzLjA1NC0xLjY1NC4wNTMtMy4yMDEuMDUzLTQuNjQxLjEwNy0xLjQ0LjA1My0yLjc3My4wNTMtNC4wNTMuMTA2LTEuMjI3LjA1My0yLjA4LjA1My0yLjk4Ny4wNTMtLjM3MyAwLS41MzMuMjEzLS41MzMuNTg3djU0Ljg4YzAgLjQ4LjIxMy42OTQuNjQuNjk0aDEwLjM0N2MuMzczLS4wNTQuNjQtLjM3NC41ODYtLjc0N3YtMTcuMTJjMS4wMTMgMCAxLjc2IDAgMi4yOTQuMDUzLjUzMy4wNTMgMS4zODYuMDUzIDIuNjY2LjA1MyA0LjM3NCAwIDguMzc0LS40OCAxMi0xLjgxMyAzLjQ2Ny0xLjI4IDYuNDU0LTMuNTIgOC41ODctNi41MDcgMi4xMzMtMi45ODYgMy4yLTYuNzczIDMuMi0xMS4zNiAwLTIuNC0uNDI2LTQuNjkzLTEuMjI2LTYuOTMzQTE2Ljk4IDE2Ljk4IDAgMCAwIDY0IDM5LjM2YTE5LjA0OSAxOS4wNDkgMCAwIDAtNy4xNDctNC4zNzRjLTIuOTg3LTEuMTItNi42MTMtMS42NTMtMTAuOTg2LTEuNjUzWm0xLjE5IDEwLjUwNWMxLjkuMDM2IDMuNzUuMzY4IDUuNDc2IDEuMDY4IDEuNTQ3LjU4NyAyLjgyNyAxLjY1NCAzLjczNCAzLjA0YTguNzc5IDguNzc5IDAgMCAxIDEuMjI3IDQuNzQ4YzAgMi4zNDYtLjUzNCA0LjE2LTEuNjU0IDUuNDkzLTEuMTc0IDEuMzMzLTIuNjY3IDIuMzQ3LTQuMzczIDIuODI3LTEuOTc0LjY0LTQuMDU0Ljk1OS02LjEzNC45NTloLTIuODI3Yy0uNjQgMC0xLjMzMi0uMDUzLTIuMDc5LS4xMDZ2LTE3LjkyYy4zNzMtLjA1NCAxLjEyLS4xMDcgMi4xODctLjA1MyAxLjAxMy0uMDU0IDIuMjM5LS4wNTQgMy42MjYtLjA1NC4yNzMtLjAwNy41NDYtLjAwOC44MTctLjAwMnptNDQuNzMgMi43MjNjLTMuNzg3IDAtNi45MzQuNTg2LTkuNDQgMS44NjYtMi4yOTMgMS4wNjctNC4yNjcgMi43NzMtNS42IDQuOTA2LTEuMTczIDEuOTc0LTEuODE0IDQuMTYtMS44MTQgNi40NTRhMTEuNDQ3IDExLjQ0NyAwIDAgMCAxLjIyNyA1LjQ0IDEzLjgwOSAxMy44MDkgMCAwIDAgNC4wNTQgNC41MzMgMzIuNjI5IDMyLjYyOSAwIDAgMCA3LjU3MyAzLjg0YzIuNjEzIDEuMDEzIDQuMzczIDEuODEzIDUuMjI3IDIuNTA2Ljg1My42OTQgMS4yOCAxLjM4NyAxLjI4IDIuMTM0IDAgLjk2LS41ODcgMS44NjctMS40NCAyLjI0LS45Ni40OC0yLjQuNzQ3LTQuNDI3Ljc0Ny0yLjEzMyAwLTQuMjY3LS4yNjctNi4yOTQtLjhhMjIuODM0IDIyLjgzNCAwIDAgMS02LjYxMy0yLjYxM2MtLjE2LS4xMDctLjMyLS4xNi0uNDgtLjA1My0uMTYuMTA2LS4yMTMuMzE5LS4yMTMuNDc5djkuMjhjLS4wNTMuNDI3LjIxMy44LjU4NyAxLjAxM2EyMS40OSAyMS40OSAwIDAgMCA1LjQ0IDEuNzA3YzIuNC40OCA0Ljc5OS42OTMgNy4yNTIuNjkzIDMuODQgMCA3LjA0MS0uNTg2IDkuNjU0LTEuNzA2IDIuNC0uOTYgNC40OC0yLjYxMyA1Ljk3My00Ljc0N2ExMi40MSAxMi40MSAwIDAgMCAyLjA4LTcuMDkzIDExLjUxMiAxMS41MTIgMCAwIDAtMS4yMjYtNS40OTNjLTEuMDE0LTEuODE0LTIuNDU0LTMuMzA3LTQuMjE0LTQuNDI3YTM4LjYyNSAzOC42MjUgMCAwIDAtOC4yMTMtMy44OTQgNDguNzg0IDQ4Ljc4NCAwIDAgMS0zLjc4Ny0xLjc2Yy0uNjkzLS4zNzMtMS4zMzMtLjg1My0xLjgxMy0xLjQ0LS4zMi0uNDI3LS41MzMtLjkwNi0uNTMzLTEuMzg2IDAtLjQ4LjE2LTEuMDEzLjQyNi0xLjQ0LjM3NC0uNTMzLjk2LS45MDcgMS42NTMtMS4wNjcgMS4wMTQtLjI2NiAyLjEzNC0uNDI3IDMuMi0uMzc0IDIuMDI3IDAgNCAuMjY3IDUuOTc0LjY5NCAxLjgxNC4zNzMgMy41Mi45NiA1LjEyIDEuODE0LjIxMy4xMDYuNDguMTA2Ljk2IDBhLjY1Ni42NTYgMCAwIDAgLjI2Ny0uNTM0di04LjY5M2MwLS4yMTQtLjA1NC0uNDI3LS4xMDctLjY0LS4xMDctLjIxMy0uMzItLjQyNy0uNTMzLS40OEExOC43NjIgMTguNzYyIDAgMCAwIDk4LjQgNDcuMDRhNDUuOTggNDUuOTggMCAwIDAtNi42MTMtLjQ4eiIvPjwvc3ZnPgo=' },
-      { name: 'Figma',       pct: '98%', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cGF0aCBmaWxsPSIjMGFjZjgzIiBkPSJNNDUuNSAxMjljMTEuOSAwIDIxLjUtOS42IDIxLjUtMjEuNVY4Nkg0NS41QzMzLjYgODYgMjQgOTUuNiAyNCAxMDcuNVMzMy42IDEyOSA0NS41IDEyOXptMCAwIi8+PHBhdGggZmlsbD0iI2EyNTlmZiIgZD0iTTI0IDY0LjVDMjQgNTIuNiAzMy42IDQzIDQ1LjUgNDNINjd2NDNINDUuNUMzMy42IDg2IDI0IDc2LjQgMjQgNjQuNXptMCAwIi8+PHBhdGggZmlsbD0iI2YyNGUxZSIgZD0iTTI0IDIxLjVDMjQgOS42IDMzLjYgMCA0NS41IDBINjd2NDNINDUuNUMzMy42IDQzIDI0IDMzLjQgMjQgMjEuNXptMCAwIi8+PHBhdGggZmlsbD0iI2ZmNzI2MiIgZD0iTTY3IDBoMjEuNUMxMDAuNCAwIDExMCA5LjYgMTEwIDIxLjVTMTAwLjQgNDMgODguNSA0M0g2N3ptMCAwIi8+PHBhdGggZmlsbD0iIzFhYmNmZSIgZD0iTTExMCA2NC41YzAgMTEuOS05LjYgMjEuNS0yMS41IDIxLjVTNjcgNzYuNCA2NyA2NC41IDc2LjYgNDMgODguNSA0MyAxMTAgNTIuNiAxMTAgNjQuNXptMCAwIi8+PC9zdmc+' },
+      { name: 'GitHub',      pct: '97%', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iIzE4MTcxNyIgZD0iTTEyIC4yOTdjLTYuNjMgMC0xMiA1LjM3My0xMiAxMiAwIDUuMzAzIDMuNDM4IDkuOCA4LjIwNSAxMS4zODUuNi4xMTMuODItLjI1OC44Mi0uNTc3IDAtLjI4NS0uMDEtMS4wNC0uMDE1LTIuMDQtMy4zMzguNzI0LTQuMDQyLTEuNjEtNC4wNDItMS42MUM0LjQyMiAxOC4wNyAzLjYzMyAxNy43IDMuNjMzIDE3LjdjLTEuMDg3LS43NDQuMDg0LS43MjkuMDg0LS43MjkgMS4yMDUuMDg0IDEuODM4IDEuMjM2IDEuODM4IDEuMjM2IDEuMDcgMS44MzUgMi44MDkgMS4zMDUgMy40OTUuOTk4LjEwOC0uNzc2LjQxNy0xLjMwNS43Ni0xLjYwNS0yLjY2NS0uMy01LjQ2Ni0xLjMzMi01LjQ2Ni01LjkzIDAtMS4zMS40NjUtMi4zOCAxLjIzNS0zLjIyLS4xMzUtLjMwMy0uNTQtMS41MjMuMTA1LTMuMTc2IDAgMCAxLjAwNS0uMzIyIDMuMyAxLjIzLjk2LS4yNjcgMS45OC0uMzk5IDMtLjQwNSAxLjAyLjAwNiAyLjA0LjEzOCAzIC40MDUgMi4yOC0xLjU1MiAzLjI4NS0xLjIzIDMuMjg1LTEuMjMuNjQ1IDEuNjUzLjI0IDIuODczLjEyIDMuMTc2Ljc2NS44NCAxLjIzIDEuOTEgMS4yMyAzLjIyIDAgNC42MS0yLjgwNSA1LjYyNS01LjQ3NSA1LjkyLjQyLjM2LjgxIDEuMDk2LjgxIDIuMjIgMCAxLjYwNi0uMDE1IDIuODk2LS4wMTUgMy4yODYgMCAuMzE1LjIxLjY5LjgyNS41N0MyMC41NjUgMjIuMDkyIDI0IDE3LjU5MiAyNCAxMi4yOTdjMC02LjYyNy01LjM3My0xMi0xMi0xMiIvPjwvc3ZnPgo=' },
+      { name: 'React',       pct: '98%', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xMS41IC0xMC4yMzE3NCAyMyAyMC40NjM0OCI+PGNpcmNsZSBjeD0iMCIgY3k9IjAiIHI9IjIuMDUiIGZpbGw9IiM2MWRhZmIiLz48ZyBzdHJva2U9IiM2MWRhZmIiIHN0cm9rZS13aWR0aD0iMSIgZmlsbD0ibm9uZSI+PGVsbGlwc2Ugcng9IjExIiByeT0iNC4yIi8+PGVsbGlwc2Ugcng9IjExIiByeT0iNC4yIiB0cmFuc2Zvcm09InJvdGF0ZSg2MCkiLz48ZWxsaXBzZSByeD0iMTEiIHJ5PSI0LjIiIHRyYW5zZm9ybT0icm90YXRlKDEyMCkiLz48L2c+PC9zdmc+Cg==' },
       { name: 'WordPress',   pct: '92%', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZmlsbD0iIzMzN0JBMiIgZD0iTTQzLjI1NyAxMjEuMjMzYy4wNzkgMS4wMTguMDI5IDIuMDcxLjI5OSAzLjAzNy4xMTUuNDA4LjkuNjI5IDEuMzgxLjkzNWwuNjI1LjQwMWMtLjIzNS4xMzctLjQ2OS4zODktLjcwNy4zOTJhMTY1LjgyIDE2NS44MiAwIDAxLTUuNTk4LjAwMmMtLjI0OC0uMDA0LS40OTEtLjIzNy0uNzM1LS4zNjQuMTk4LS4xNDMuMzg4LS4zOTEuNTk3LS40MDggMS4yNTEtLjEwNSAxLjYzMi0uODY1IDEuNjI2LTEuOTg5LS4wMTEtMi4wNjYtLjAwNi00LjEzNC4wMDMtNi4yMDIuMDA1LTEuMTUyLS4zMjItMS45OTMtMS42NzktMi4wNDUtLjE4OC0uMDA4LS4zNjYtLjI5Ni0uNTQ4LS40NTMuMTgyLS4xMTEuMzY2LS4zMjEuNTQ2LS4zMTggMi4zOS4wMjkgNC43OS0uMDI0IDcuMTY3LjE3NyAxLjg3My4xNTkgMy4xMDcgMS40NTUgMy4yMzQgMi45NDkuMTM4IDEuNjM5LS43MDMgMi43NjQtMi42MDUgMy40ODZsLS43MjkuMjcyYzEuMjI1IDEuMTU4IDIuMzEgMi4yOSAzLjUxNiAzLjI3Mi41MzUuNDM3IDEuMjkzLjY5NyAxLjk4OS44MTcgMS4zOTMuMjM4IDIuMTQ5LS4zNjEgMi4xODctMS43NDIuMDYxLTIuMjI5LjAzMi00LjQ2MS4wMTEtNi42OTEtLjAxLTEuMDIyLS40NDktMS42OTctMS41ODktMS43NTMtLjIxNS0uMDEtLjQyLS4yNTMtLjYyOS0uMzg4LjIzOS0uMTQuNDc4LS40LjcxNS0uMzk5IDIuNDMyLjAyIDQuODc1LS4wNTUgNy4yOTEuMTYxIDQuMTIzLjM2NiA2LjQyIDMuNzk3IDUuMjE0IDcuNTg4LS43MzUgMi4zMTItMi40OTUgMy42MTktNC43NTkgMy43NzMtMy45NTguMjctNy45MzguMjE1LTExLjkwOS4yNDMtLjMxNi4wMDItLjcwNi0uMzQxLS45NDQtLjYyMy0uOTE0LTEuMDg1LTEuNzc2LTIuMjEzLTIuNjY4LTMuMzE2LS4yNy0uMzM0LS41NzEtLjY0MS0uODU4LS45NjFsLS40NDQuMTQ3em0xMy4xMTktNS44NjljMCAyLjc4NS0uMDM0IDUuNDg0LjAzNiA4LjE4LjAxMS40MTQuNDEgMS4wMzkuNzggMS4xODcgMS40NTcuNTgxIDMuODEyLS4zNjggNC40Ny0xLjg0Mi44ODEtMS45NzMuOTg4LTQuMDUtLjIwMy01LjkyMi0xLjE3NS0xLjg0Ny0zLjEzMi0xLjY2My01LjA4My0xLjYwM3ptLTEzLjAyMSA0LjU2MWMxLjI2Mi4wMzIgMi42NTMuMzEzIDMuMTkyLTEuMDczLjMwMi0uNzc3LjIzNC0xLjk4Mi0uMTgzLTIuNjktLjYzMy0xLjA3Ni0xLjkwNi0uODg4LTMuMDEtLjc1MmwuMDAxIDQuNTE1eiIvPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBmaWxsPSIjNTE1MTUxIiBkPSJNOTYuNzcgMTE5LjM1Yy44MzQtLjE4IDEuNjYxLS4xNTQgMi4xOTgtLjUzNy40NTEtLjMyLjU2My0xLjExNi45MDgtMS44ODYuMTk5LjM1Ny4zODYuNTM5LjM5LjcyNC4wMjUgMS4zOC4wMyAyLjc2MSAwIDQuMTQxLS4wMDUuMjE2LS4yMjYuNDI3LS4zNDcuNjQxLS4xMzYtLjExNC0uMzM5LS4yLS4zOTktLjM0Ni0uNzMzLTEuNzcxLS43MjktMS43NzItMi44NDMtMS41ODMuMzA5IDEuMzgyLS43NjMgMy4xNDkuODkgNC4wNTguODQzLjQ2MyAyLjIwMy4zNzEgMy4xODkuMDY4Ljg0MS0uMjU2IDEuNDgtMS4xNzEgMi4yMTItMS43OTh2My4wOTZjLS40MDUuMDM2LS43MTIuMDg2LTEuMDIxLjA4Ni00LjE0MS4wMDYtOC4yODItLjAxMi0xMi40MjIuMDE5LS43MTQuMDA2LTEuMTk3LS4xNzQtMS42MzMtLjc3My0uODU3LTEuMTgyLTEuNzk5LTIuMzAyLTIuNzI1LTMuNDMyLS4yMzItLjI4My0uNTM0LS41MDgtMS4wMjEtLjk2MiAwIDEuMTU0LS4wNDIgMS45ODEuMDEyIDIuODAyLjA1Ni44NTguNDY5IDEuNDI3IDEuNDE4IDEuNTM0LjI3OS4wMzIuNTI5LjMyNS43OTIuNS0uMjcxLjEwNS0uNTQuMjk4LS44MTIuMzAzLTEuODI3LjAyNi0zLjY1My4wMjUtNS40OC4wMDEtLjI4LS4wMDQtLjU1OC0uMTczLS44NjYtLjI3NWwuMTU2LS4zMDNjMi4yNDQtLjkwNiAyLjI1LS45MDYgMi4yNDgtMy41MDhhMzQzLjg4IDM0My44OCAwIDAwLS4wMzktNC44N2MtLjAxNy0xLjEyMS0uMzIxLTIuMDEtMS42ODktMi4wNTgtLjE5Ny0uMDA3LS4zODQtLjI4Ny0uNTc3LS40NDEuMjI2LS4xMTMuNDUzLS4zMjUuNjc4LS4zMjMgMi4zMTEuMDIyIDQuNjM1LS4wNTQgNi45My4xNiAyLjUxMi4yMzQgNC4wNjUgMi4zMjkgMy4xMzIgNC4yNTctLjUxIDEuMDUzLTEuNjg4IDEuNzgzLTIuNzI1IDIuODE4Ljk4NC45IDIuMTE3IDIuMTk0IDMuNDkxIDMuMTM1IDEuOTQxIDEuMzMgMy4yNjguNTcxIDMuMzE3LTEuNzQ4LjA0MS0xLjk0Ny0uMDA3LTMuODk2LS4wMTUtNS44NDUtLjAwNC0xLjE1NS0uMzYxLTEuOTk0LTEuNzE3LTIuMDEzLS4xODUtLjAwMy0uMzY3LS4yLS41ODYtLjMzLjcwNS0uNTIgNy40OTktLjcwOSAxMC40NDgtLjMzMmwuMTkgMy4yMTQtLjMzMy4xMzZjLS42ODYtLjcxNy0uNjAxLTIuMTk5LTIuMDItMi4yMDQtMS4wODQtLjAwNS0yLjE2OC0uMTE5LTMuMzMyLS4xODkuMDAzIDEuMzU2LjAwMyAyLjU5LjAwMyA0LjA2M3ptLTEyLjY0Ny41NjZjMi42MS4xMDUgMy42NDYtLjYwMyAzLjU4NC0yLjM2NC0uMDYxLTEuNjk4LTEuMTk1LTIuMzgzLTMuNTg0LTIuMTIxdjQuNDg1eiIvPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBmaWxsPSIjMzE3OUExIiBkPSJNMTEuNTU1IDEyMC42ODJjLjk5Ni0yLjk0NyAxLjk3OS01Ljg5NyAzLjAwMy04LjgzNC4xNDEtLjQwNC40ODYtLjczNy43MzctMS4xMDQuMjQ4LjM3OC41ODcuNzI1LjcyOSAxLjE0LjkzMSAyLjcxOSAxLjgxNyA1LjQ1MSAyLjcyMiA4LjE3OS4wNzIuMjE5LjE2NS40My4zNzUuOTY5LjkyOC0yLjgxMyAxLjc4Ny01LjMwOCAyLjU2NC03LjgyOS4yNy0uODczLS4wODEtMS41MDQtMS4wOTctMS42MTgtLjMzNS0uMDM5LS42Ni0uMTctMS4wNTEtLjI3NC42NzYtLjc0OSA1Ljk1Ny0uODA0IDYuODI3LS4xMDgtLjIzNi4xMTItLjQyNC4yNzEtLjYxOC4yNzktMS42NS4wNjQtMi40MTQgMS4wOTctMi44ODQgMi41MjEtMS4yNTggMy44MS0yLjU0IDcuNjExLTMuODE3IDExLjQxNS0uMTMzLjM5NS0uMy43NzgtLjQ1MiAxLjE2NmwtLjQyMS4wMy0zLjU3OS0xMC44MjEtMy42MTkgMTAuNzg4LS4zNTQuMDIyYy0uMTg1LS40MDEtLjQxMi0uNzktLjU0Ny0xLjIwNy0xLjE2Ny0zLjU4MS0yLjMxOS03LjE2Ny0zLjQ3NC0xMC43NTEtLjQ5NS0xLjUzOS0uOTktMy4wNjktMy4wMTItMy4xNjctLjEzMi0uMDA2LS4yNTMtLjIyOS0uMzgtLjM1LjE1OC0uMTMuMzE2LS4zNzMuNDc2LS4zNzUgMi4yNzItLjAyNCA0LjU0Ni0uMDI0IDYuODE4LjAwMS4xNTguMDAxLjMxMy4yNDcuNDcuMzc5LS4xNjkuMTI2LS4zMTkuMzA5LS41MDguMzY3LTEuODIuNTUtMS45NTEuNzYxLTEuMzc4IDIuNTI2LjcyMyAyLjIzMyAxLjQ2OCA0LjQ1NyAyLjIwNCA2LjY4NmwuMjY2LS4wM3oiLz48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZmlsbD0iIzRENEQ0RCIgZD0iTTY1LjQ4NCAxMTEuMjVjLjI3OS0uMjQxLjQzNS0uNDk0LjU4Ny0uNDkxIDIuOTU3LjA0NCA1LjkzOC0uMDkzIDguODY0LjI0NyAyLjc2OC4zMjEgNC4zMDEgMi45MTkgMy40NjYgNS4zNTktLjc0OCAyLjE4OS0yLjU5MyAyLjg3NC00LjY4IDMuMDY0LS44ODEuMDgxLTEuNzc2LjAxMy0yLjgyNC4wMTMuMDkzIDEuNDUzLjE0IDIuNzguMjc1IDQuMDk4LjExMyAxLjExNC44NjMgMS41NiAxLjkyMyAxLjY1LjIzOS4wMjEuNDU3LjI4OC42ODQuNDQyLS4yNS4xMjYtLjQ5OC4zNi0uNzUuMzYzLTIuMTkxLjAyOS00LjM4NC4wMjgtNi41NzUuMDAyLS4yNjMtLjAwMy0uNTIzLS4yMTktLjc4NC0uMzM2LjIxOC0uMTY1LjQzMi0uNDYzLjY1Ni0uNDcyIDEuNDYzLS4wNTYgMi4wMTItLjk2NCAyLjAzLTIuMjM1LjA0NC0zLjA4MS4wNC02LjE2Mi4wMDItOS4yNDMtLjAxNi0xLjMxLS42NDktMi4xNDgtMi4wNzItMi4yMDYtLjIxMi0uMDA4LS40MjItLjEzLS44MDItLjI1NXptNS41MjMgNi43MDZjMi42ODIuMjc4IDMuNzAzLjAyMiA0LjM0OS0xLjE2Ny42NDgtMS4xOTIuNjUtMi40MzktLjExNi0zLjU2Ni0xLjA1OS0xLjU1OS0yLjY3OS0xLjA5OC00LjIzMy0xLjE1NHY1Ljg4N3oiLz48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZmlsbD0iIzMyNzlBMSIgZD0iTTMxLjA3NiAxMjYuNDYzYy0yLjM5Ni0uMTA0LTQuMzQ4LS44NTYtNS43OTQtMi42NDctMi4wNTMtMi41NDItMS43NDEtNS45OTQuNzExLTguMTkyIDIuNjQ1LTIuMzcgNy4wMTgtMi40NzIgOS43MzMtLjE3MSAxLjgzOCAxLjU1OSAyLjcwOSAzLjUzMyAyLjExMSA1Ljk1My0uNjc1IDIuNzMtMi42MDEgNC4xOTItNS4yMTggNC44NTYtLjU0Ni4xMzctMS4xMjIuMTQ5LTEuNTQzLjIwMXptNC41NDQtNi4yNDlsLS4yMjQtLjE0N2MtLjE0OS0uNzA5LS4yMzYtMS40MzktLjQ1OC0yLjEyNS0uNjQyLTEuOTcxLTEuOTg2LTIuOTQ1LTMuOTYzLTIuOTQ5LTEuOTctLjAwNC0zLjI5NS45NzUtMy45MzkgMi45NjctLjU3MiAxLjc3MS0uNDk4IDMuNTI2LjM4MyA1LjE4IDEuMzE1IDIuNDY4IDQuODI5IDIuOTMxIDYuNTQ5LjczNi44MDItMS4wMjMgMS4xMTYtMi40MyAxLjY1Mi0zLjY2MnoiLz48cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZmlsbD0iIzUwNTA1MCIgZD0iTTEyMi43NDggMTE0LjMxN2wuODkzLS43ODJ2NC4zNzZsLS4yNTkuMTk1Yy0uMjA5LS4yOTUtLjQ5OC0uNTYyLS42MTUtLjg5MS0uNTkxLTEuNjU1LTEuODY1LTIuNTUzLTMuMzE5LTIuMTE3LS40OTkuMTQ5LTEuMDk5LjY0OS0xLjIzMiAxLjExLS4xMDkuMzc2LjI4NSAxLjEyLjY3MSAxLjM3NCAxLjAwOC42NjQgMi4xMzEgMS4xNTYgMy4yMTQgMS43MDMgMi4zNTYgMS4xOTIgMy4xOTggMi44NDUgMi40MDEgNC43MzYtLjgwOSAxLjkyMS0zLjI2MyAyLjkxNS01LjQ2MiAyLjE3My0uNjA2LS4yMDYtMS4xNjctLjU0NC0xLjcyOC0uODExbC0uODU3IDEuMTI2LS4zNzktLjExNmMwLTEuNDc3LS4wMDktMi45NTQuMDE1LTQuNDMxLjAwMi0uMTQzLjIxNS0uMjgyLjMzLS40MjMuMTguMjE4LjQ0OC40MS41MjcuNjYuNTIzIDEuNjU2IDEuNTMgMi43NTYgMy4zMjUgMi45NCAxLjAyMy4xMDUgMi4wMjMtLjAyMSAyLjM3OC0xLjE4Ny4zMjQtMS4wNjctLjQyLTEuNjY5LTEuMjE5LTIuMTI0LS44NzktLjUtMS44MDgtLjkwOS0yLjcwOC0xLjM3LS4zOTUtLjIwMy0uNzk4LS40MDQtMS4xNTMtLjY2NS0xLjI1Ny0uOTI3LTEuNzUzLTIuMjYzLTEuMzgxLTMuNjE4LjMzMi0xLjIxMSAxLjUyMy0yLjIzNyAyLjk5Ny0yLjI4IDEuMDkxLS4wMzEgMi4xOTUuMjUgMy41NjEuNDIyem0tMTYuMjY5IDExLjAyN2MtLjE2Ni4zMy0uMjU4LjYwNy0uNDI5LjgyMS0uMTAzLjEyOC0uMzU2LjI1LS40OS4yMDgtLjEyNy0uMDQtLjI2Mi0uMjk0LS4yNjUtLjQ1Ni0uMDIxLTEuMjk5LS4wMjEtMi41OTkuMDAxLTMuODk2LjAwMi0uMTU5LjE3OC0uMzE0LjI3NC0uNDcxLjE4NC4xMTcuNDQ2LjE5My41MzcuMzYyLjE2OS4zMTQuMjA4LjY5Ni4zNTYgMS4wMjQuNjY4IDEuNDgyIDIuMDIxIDIuNDA5IDMuNTczIDIuMTg0LjY0OS0uMDkzIDEuNDUtLjU4NiAxLjc3Mi0xLjEzOC40MzQtLjc0MS0uMDg2LTEuNTA0LS44MTQtMS45MjUtLjk3OS0uNTY2LTEuOTkzLTEuMDc1LTMuMDA5LTEuNTcxLTIuMjk3LTEuMTIxLTMuMjY2LTIuOTcyLTIuNDQzLTQuNzE5LjgxOC0xLjczNyAzLjMzLTIuNDYgNS40MjktMS41NTYuMjU2LjExLjQ5OS4yNS43LjM1NGwxLjA3OC0uODg2Yy4xMTMuMzE3LjE4NS40MjYuMTg2LjUzNS4wMDggMS4yMTYuMDA1IDIuNDMxLjAwNSAzLjY0NmwtLjMxNy4yMTJjLS4yMTEtLjI3LS41MDQtLjUwOS0uNjE5LS44MTQtLjU3My0xLjUzMi0xLjQ4LTIuMzgxLTIuODEtMi4yMTktLjYyNC4wNzUtMS40MTkuNTA0LTEuNzI2IDEuMDE4LS40NS43NTUuMiAxLjM2MS44ODUgMS43MjkuOTYzLjUxOSAxLjk0OS45OTIgMi45MjYgMS40ODMgMi40MTggMS4yMTMgMy4yNjkgMi44OTggMi40MzQgNC44MjQtLjgxMyAxLjg3Ni0zLjM0NiAyLjg0Ny01LjUxNyAyLjA3Ny0uNTY0LS4xOTktMS4wODctLjUyLTEuNzE3LS44MjZ6Ii8+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGZpbGw9IiM0OTQ5NDkiIGQ9Ik02NS4yNjEgMS4zOTVDMzguNDguOTE3IDE2LjEwMyAyMi42NDggMTYuMDk2IDQ5Yy0uMDA4IDI3LjExIDIxLjMzOCA0OC43MzkgNDguMDc3IDQ4LjY5OSAyNi40OS0uMDM5IDQ3LjkzMi0yMS41ODcgNDcuOTMyLTQ4LjE2N0MxMTIuMTA0IDIzLjM4NCA5MC43NiAxLjg1IDY1LjI2MSAxLjM5NXptLTEuMTQ4IDkzLjg4N2MtMjUuMzI2LjAwNi00NS42OTQtMjAuNTI5LTQ1LjY5My00Ni4wNjcuMDAxLTI0Ljg4IDIwLjY4NS00NS40OCA0NS42NzQtNDUuNDg5IDI1LjQzMi0uMDA4IDQ1LjY5NSAyMC42NTQgNDUuNjg3IDQ2LjU4Ny0uMDA4IDI0LjQ4My0yMC44MDcgNDQuOTY0LTQ1LjY2OCA0NC45Njl6bTI0LjM5NS01OS4zNDdjLS45OTQtMS42MzgtMi4yMTYtMy4yMjctMi43NzgtNS4wMTMtLjY0LTIuMDMyLTEuMTcxLTQuMzQ1LS44MzItNi4zODIuNTc2LTMuNDU0IDMuMjI1LTUuMTY5IDYuODEyLTUuNDk3QzcyLjA4Ni44MyA0MS4yNDggNy4zNDkgMjkuODg1IDI3LjEzOGM0LjM3NC0uMjAzIDguNTUtLjQ2OCAxMi43MjktLjUyNC43OTEtLjAxMSAyLjEuNjU3IDIuMjg2IDEuMjc3LjQxNiAxLjM4NS0uNzQ4IDEuODY4LTEuOTg2IDEuOTYzLTEuMzAxLjEwMi0yLjYwNC4xOTktNC4xMTUuMzE0bDE0LjkzNSA0NC40OTRjLjM1OS0uNTg3LjUwNy0uNzUyLjU3Mi0uOTQ1IDIuNzYyLTguMjU1IDUuNTQtMTYuNTA1IDguMjMyLTI0Ljc4NC4yNDYtLjc1NS4xMjQtMS43NTUtLjE0Ni0yLjUzMS0xLjQyNC00LjExMS0zLjEzLTguMTMzLTQuMzc5LTEyLjI5NC0uODU1LTIuODQ5LTEuOTg4LTQuNjkyLTUuMzU1LTQuMzYyLS41NzQuMDU2LTEuMjczLTEuMTc4LTEuOTE2LTEuODE2Ljc3Ny0uNDYzIDEuNTQ4LTEuMzE2IDIuMzMyLTEuMzI4YTY1OS4yNCA2NTkuMjQgMCAwMTIwLjU3Mi4wMDZjLjc4Ni4wMTMgMS41NTcuODg5IDIuMzM1IDEuMzY0LS42ODEuNjIyLTEuMjY3IDEuNTU0LTIuMDYzIDEuNzk0LTEuMjc2LjM4NS0yLjY5MS4zMTItNC4yMTguNDQ4bDE0Ljk1MyA0NC40ODRjMi4yNjYtNy41MjQgNC4zNzQtMTQuNDM0IDYuNDIyLTIxLjM2IDEuODMtNi4xODIuNzQtMTEuOTU3LTIuNTY3LTE3LjQwM3pNNTIuNzE5IDg4LjE0OWMtLjA5Mi4yNjctLjA5Ny41NjMtLjE2OCAxLjAwNyA4LjQ1OCAyLjM0NCAxNi43NSAyLjE3NSAyNS4yNC0uNjg1bC0xMi45NjgtMzUuNTJjLTQuMTUxIDEyLjA2NC04LjEzMSAyMy42My0xMi4xMDQgMzUuMTk4em0tNi41MzUtMS42MDZMMjYuNjQ2IDMyLjk0N2MtOC44MTQgMTcuMjE3LTIuMTA5IDQzLjQ4NiAxOS41MzggNTMuNTk2em01NC40NTItNTUuNDAzYy0uMjcgMi45OTQtLjA4MiA2LjMyNy0uOTQxIDkuMzYyLTIuMDIzIDcuMTUyLTQuNDk2IDE0LjE4MS02Ljg3NyAyMS4yMjktMi41ODggNy42Ni01LjI4IDE1LjI4Ni03LjkyNyAyMi45MjcgMTIuNDM3LTcuMzcyIDE5LjI3MS0xOC4yNTMgMjAuMzU5LTMyLjU1NS42Mi04LjE0LTIuMTg4LTE5LjQxMi00LjYxNC0yMC45NjN6Ii8+PC9zdmc+' },
       { name: 'Claude',      pct: '96%', icon: 'data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjRDk3NzU3IiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Q2xhdWRlPC90aXRsZT48cGF0aCBkPSJtNC43MTQ0IDE1Ljk1NTUgNC43MTc0LTIuNjQ3MS4wNzktLjIzMDctLjA3OS0uMTI3NWgtLjIzMDdsLS43ODkzLS4wNDg2LTIuNjk1Ni0uMDcyOS0yLjMzNzUtLjA5NzEtMi4yNjQ2LS4xMjE0LS41NzA3LS4xMjE1LS41MzQzLS43MDQyLjA1NDYtLjM1MjIuNDc5Ny0uMzIxOC42ODYuMDYwOCAxLjUxNzkuMTAzMiAyLjI3NjcuMTU3OCAxLjY1MTQuMDk3MiAyLjQ0NjguMjU1aC4zODg2bC4wNTQ2LS4xNTc5LS4xMzM2LS4wOTcxLS4xMDMyLS4wOTcyTDYuOTczIDkuODM1NmwtMi41NS0xLjY4NzktMS4zMzU2LS45NzE0LS43MjI1LS40OTE4LS4zNjQzLS40NjE0LS4xNTc4LTEuMDA3OC42NTU3LS43MjI1Ljg4MDMuMDYwNy4yMjQ2LjA2MDcuODkyNS42ODYgMS45MDY0IDEuNDc1NCAyLjQ4OTMgMS44MzM2LjM2NDMuMzAzNS4xNDU3LS4xMDMyLjAxODItLjA3MjgtLjE2NC0uMjczMy0xLjM1MzktMi40NDY3LTEuNDQ1LTIuNDg5My0uNjQzNS0xLjAzMi0uMTctLjYxOTRjLS4wNjA3LS4yNTUtLjEwMzItLjQ2NzQtLjEwMzItLjcyODVMNi4yODcuMTMzNSA2LjY5OTcgMGwuOTk1Ny4xMzM2LjQxOS4zNjQyLjYxOTIgMS40MTQ3IDEuMDAxOCAyLjIyODIgMS41NTQzIDMuMDI5Ni40NTUzLjg5ODUuMjQyOS44MzE4LjA5MS4yNTVoLjE1Nzl2LS4xNDU3bC4xMjc1LTEuNzA2LjIzNjgtMi4wOTQ3LjIzMDctMi42OTU3LjA3ODktLjc1ODkuMzc2NC0uOTEwNy43NDY4LS40OTE4LjU4MjguMjc5My40Nzk3LjY4Ni0uMDY2OC40NDMzLS4yODUzIDEuODUxNy0uNTU4NiAyLjkwMjEtLjM2NDMgMS45NDI5aC4yMTI1bC4yNDI5LS4yNDI5Ljk4MzUtMS4zMDUzIDEuNjUxNC0yLjA2NDMuNzI4Ni0uODE5Ni44NS0uOTA0Ni41NDY0LS40MzExaDEuMDMyMWwuNzU5IDEuMTI5My0uMzQgMS4xNjU3LTEuMDYyNSAxLjM0NzgtLjg4MDQgMS4xNDE0LTEuMjYyOCAxLjctLjc4OTMgMS4zNi4wNzI5LjEwOTMuMTg4Mi0uMDE4MyAyLjg1MzUtLjYwNyAxLjU0MjEtLjI3OTQgMS44Mzk2LS4zMTU3LjgzMTguMzg4Ni4wOTEuMzk0Ni0uMzI3OC44MDc1LTEuOTY3LjQ4NTctMi4zMDcyLjQ2MTQtMy40MzY0LjgxMzYtLjA0MjUuMDMwNC4wNDg2LjA2MDcgMS41NDgyLjE0NTcuNjYxOC4wMzY0aDEuNjIxbDMuMDE3NS4yMjQ3Ljc4OTIuNTIyLjQ3MzYuNjM3Ni0uMDc5LjQ4NTctMS4yMTQyLjYxOTMtMS42MzkzLS4zODg2LTMuODI1LS45MTA3LTEuMzExMy0uMzI3OWgtLjE4MjJ2LjEwOTNsMS4wOTI5IDEuMDY4NiAyLjAwMzUgMS44MDkyIDIuNTA3NSAyLjMzMTQuMTI3NS41NzY4LS4zMjE4LjQ1NTQtLjM0LS4wNDg2LTIuMjAzOS0xLjY1NzUtLjg1LS43NDY4LTEuOTI0Ni0xLjYyMWgtLjEyNzV2LjE3bC40NDMyLjY0OTYgMi4zNDM2IDMuNTIxNC4xMjE0IDEuMDgwNy0uMTcuMzUyMS0uNjA3MS4yMTI1LS42Njc5LS4xMjE0LTEuMzcyMS0xLjkyNDZMMTQuMzggMTcuOTU5bC0xLjE0MTQtMS45NDI4LS4xMzk3LjA3OS0uNjc0IDcuMjU1Mi0uMzE1Ni4zNzAzLS43Mjg2LjI3OTMtLjYwNzEtLjQ2MTQtLjMyMTgtLjc0NjguMzIxOC0xLjQ3NTMuMzg4Ni0xLjkyNDYuMzE1Ny0xLjUzLjI4NTMtMS45MDA0LjE3LS42MzE0LS4wMTIxLS4wNDI1LS4xMzk3LjAxODItMS40MzI4IDEuOTY3Mi0yLjE3OTYgMi45NDQ2LTEuNzI0MyAxLjg0NTYtLjQxMjguMTY0LS43MTY0LS4zNzA0LjA2NjctLjY2MTguNDAwOC0uNTg4OSAyLjM4Ni0zLjAzNTcgMS40Mzg5LTEuODgyLjkyOS0xLjA4NjgtLjAwNjItLjE1NzloLS4wNTQ2bC02LjMzODUgNC4xMTY0LTEuMTI5My4xNDU3LS40ODU3LS40NTU0LjA2MDgtLjc0NjcuMjMwNy0uMjQyOSAxLjkwNjQtMS4zMTE0WiIvPjwvc3ZnPg==' },
       { name: 'VS Code',     pct: '94%', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48bWFzayBpZD0iYSIgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIHg9IjAiIHk9IjAiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHN0eWxlPSJtYXNrLXR5cGU6YWxwaGEiPjxwYXRoIGZpbGw9IiNmZmYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTkwLjc2NyAxMjcuMTI2YTcuOTY4IDcuOTY4IDAgMCAwIDYuMzUtLjI0NGwyNi4zNTMtMTIuNjgxYTggOCAwIDAgMCA0LjUzLTcuMjA5VjIxLjAwOWE4IDggMCAwIDAtNC41My03LjIxTDk3LjExNyAxLjEyYTcuOTcgNy45NyAwIDAgMC05LjA5MyAxLjU0OGwtNTAuNDUgNDYuMDI2TDE1LjYgMzIuMDEzYTUuMzI4IDUuMzI4IDAgMCAwLTYuODA3LjMwMmwtNy4wNDggNi40MTFhNS4zMzUgNS4zMzUgMCAwIDAtLjAwNiA3Ljg4OEwyMC43OTYgNjQgMS43NCA4MS4zODdhNS4zMzYgNS4zMzYgMCAwIDAgLjAwNiA3Ljg4N2w3LjA0OCA2LjQxMWE1LjMyNyA1LjMyNyAwIDAgMCA2LjgwNy4zMDNsMjEuOTc0LTE2LjY4IDUwLjQ1IDQ2LjAyNWE3Ljk2IDcuOTYgMCAwIDAgMi43NDMgMS43OTNabTUuMjUyLTkyLjE4M0w1Ny43NCA2NGwzOC4yOCAyOS4wNThWMzQuOTQzWiIgY2xpcC1ydWxlPSJldmVub2RkIi8+PC9tYXNrPjxnIG1hc2s9InVybCgjYSkiPjxwYXRoIGZpbGw9IiMwMDY1QTkiIGQ9Ik0xMjMuNDcxIDEzLjgyIDk3LjA5NyAxLjEyQTcuOTczIDcuOTczIDAgMCAwIDg4IDIuNjY4TDEuNjYyIDgxLjM4N2E1LjMzMyA1LjMzMyAwIDAgMCAuMDA2IDcuODg3bDcuMDUyIDYuNDExYTUuMzMzIDUuMzMzIDAgMCAwIDYuODExLjMwM2wxMDMuOTcxLTc4Ljg3NWMzLjQ4OC0yLjY0NiA4LjQ5OC0uMTU4IDguNDk4IDQuMjJ2LS4zMDZhOC4wMDEgOC4wMDEgMCAwIDAtNC41MjktNy4yMDhaIi8+PGcgZmlsdGVyPSJ1cmwoI2IpIj48cGF0aCBmaWxsPSIjMDA3QUNDIiBkPSJtMTIzLjQ3MSAxMTQuMTgxLTI2LjM3NCAxMi42OThBNy45NzMgNy45NzMgMCAwIDEgODggMTI1LjMzM0wxLjY2MiA0Ni42MTNhNS4zMzMgNS4zMzMgMCAwIDEgLjAwNi03Ljg4N2w3LjA1Mi02LjQxMWE1LjMzMyA1LjMzMyAwIDAgMSA2LjgxMS0uMzAzbDEwMy45NzEgNzguODc0YzMuNDg4IDIuNjQ3IDguNDk4LjE1OSA4LjQ5OC00LjIxOXYuMzA2YTguMDAxIDguMDAxIDAgMCAxLTQuNTI5IDcuMjA4WiIvPjwvZz48ZyBmaWx0ZXI9InVybCgjYykiPjxwYXRoIGZpbGw9IiMxRjlDRjAiIGQ9Ik05Ny4wOTggMTI2Ljg4MkE3Ljk3NyA3Ljk3NyAwIDAgMSA4OCAxMjUuMzMzYzIuOTUyIDIuOTUyIDggLjg2MSA4LTMuMzE0VjUuOThjMC00LjE3NS01LjA0OC02LjI2Ni04LTMuMzEzYTcuOTc3IDcuOTc3IDAgMCAxIDkuMDk4LTEuNTQ5TDEyMy40NjcgMTMuOEE4IDggMCAwIDEgMTI4IDIxLjAxdjg1Ljk4MmE4IDggMCAwIDEtNC41MzMgNy4yMWwtMjYuMzY5IDEyLjY4MVoiLz48L2c+PHBhdGggZmlsbD0idXJsKCNkKSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJNOTAuNjkgMTI3LjEyNmE3Ljk2OCA3Ljk2OCAwIDAgMCA2LjM0OS0uMjQ0bDI2LjM1My0xMi42ODFhOCA4IDAgMCAwIDQuNTMtNy4yMVYyMS4wMDlhOCA4IDAgMCAwLTQuNTMtNy4yMUw5Ny4wMzkgMS4xMmE3Ljk3IDcuOTcgMCAwIDAtOS4wOTMgMS41NDhsLTUwLjQ1IDQ2LjAyNi0yMS45NzQtMTYuNjhhNS4zMjggNS4zMjggMCAwIDAtNi44MDcuMzAybC03LjA0OCA2LjQxMWE1LjMzNiA1LjMzNiAwIDAgMC0uMDA2IDcuODg4TDIwLjcxOCA2NCAxLjY2MiA4MS4zODZhNS4zMzUgNS4zMzUgMCAwIDAgLjAwNiA3Ljg4OGw3LjA0OCA2LjQxMWE1LjMyOCA1LjMyOCAwIDAgMCA2LjgwNy4zMDNsMjEuOTc1LTE2LjY4MSA1MC40NSA0Ni4wMjZhNy45NTkgNy45NTkgMCAwIDAgMi43NDIgMS43OTNabTUuMjUyLTkyLjE4NEw1Ny42NjIgNjRsMzguMjggMjkuMDU3VjM0Ljk0M1oiIGNsaXAtcnVsZT0iZXZlbm9kZCIgb3BhY2l0eT0iMC4yNSIgc3R5bGU9Im1peC1ibGVuZC1tb2RlOm92ZXJsYXkiLz48L2c+PGRlZnM+PGZpbHRlciBpZD0iYiIgd2lkdGg9IjE0NC43NDQiIGhlaWdodD0iMTEzLjQwOCIgeD0iLTguNDExMTUiIHk9IjIyLjU5NDQiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPjxmZUNvbG9yTWF0cml4IGluPSJTb3VyY2VBbHBoYSIgcmVzdWx0PSJoYXJkQWxwaGEiIHZhbHVlcz0iMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMTI3IDAiLz48ZmVPZmZzZXQvPjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjQuMTY2NjciLz48ZmVDb2xvck1hdHJpeCB2YWx1ZXM9IjAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAuMjUgMCIvPjxmZUJsZW5kIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiBtb2RlPSJvdmVybGF5IiByZXN1bHQ9ImVmZmVjdDFfZHJvcFNoYWRvd18xXzM2Ii8+PGZlQmxlbmQgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iZWZmZWN0MV9kcm9wU2hhZG93XzFfMzYiIHJlc3VsdD0ic2hhcGUiLz48L2ZpbHRlcj48ZmlsdGVyIGlkPSJjIiB3aWR0aD0iNTYuNjY2NyIgaGVpZ2h0PSIxNDQuMDA3IiB4PSI3OS42NjY3IiB5PSItOC4wMDM1IiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz48ZmVDb2xvck1hdHJpeCBpbj0iU291cmNlQWxwaGEiIHJlc3VsdD0iaGFyZEFscGhhIiB2YWx1ZXM9IjAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDEyNyAwIi8+PGZlT2Zmc2V0Lz48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSI0LjE2NjY3Ii8+PGZlQ29sb3JNYXRyaXggdmFsdWVzPSIwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwLjI1IDAiLz48ZmVCbGVuZCBpbjI9IkJhY2tncm91bmRJbWFnZUZpeCIgbW9kZT0ib3ZlcmxheSIgcmVzdWx0PSJlZmZlY3QxX2Ryb3BTaGFkb3dfMV8zNiIvPjxmZUJsZW5kIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9ImVmZmVjdDFfZHJvcFNoYWRvd18xXzM2IiByZXN1bHQ9InNoYXBlIi8+PC9maWx0ZXI+PGxpbmVhckdyYWRpZW50IGlkPSJkIiB4MT0iNjMuOTIyMiIgeDI9IjYzLjkyMjIiIHkxPSIwLjMyOTkwMiIgeTI9IjEyNy42NyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIHN0b3AtY29sb3I9IiNmZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmYiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjwvc3ZnPgo=' }
@@ -1504,6 +1830,15 @@
 
     navLinks.addEventListener('click', () => {
       navLinks.classList.remove('open');
+      burger.setAttribute('aria-expanded', 'false');
+    });
+
+    /* Escape key also closes the mobile menu */
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        navLinks.classList.remove('open');
+        burger.setAttribute('aria-expanded', 'false');
+      }
     });
 
     /* ======================================================================
