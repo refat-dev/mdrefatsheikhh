@@ -1,0 +1,1327 @@
+/* ============================================================================
+   MD Refat Sheikh — Portfolio Website styles (css/style.css)
+   All page styling lives in this file; index.html links it in the head.
+   ============================================================================ */
+
+/* ======================================================================
+   1. DESIGN TOKENS — every color / size used on the page lives here.
+      Change a value once and it updates everywhere.
+   ====================================================================== */
+:root {
+  /* Brand colors */
+  --teal:        #0a5c4e;   /* main brand green (hero / contact background) */
+  --teal-deep:   #07473c;   /* darker green (hover states, mobile menu) */
+  --teal-dark:   #05382f;   /* darkest green (footer background) */
+  --yellow:      #ffc91a;   /* accent yellow (buttons, portrait arch) */
+  --yellow-soft: #ffd94d;   /* lighter yellow (button hover) */
+
+  /* Text & surface colors */
+  --ink:   #12211d;         /* main text color */
+  --muted: #5c6f6a;         /* secondary / paragraph text */
+  --line:  #e7efec;         /* card borders & divider lines */
+  --mint:  #e9f4f0;         /* pale green fills (icon tiles, buttons) */
+  --white: #fff;
+
+  /* Layout */
+  --wrap: 1240px;           /* maximum content width */
+}
+
+/* ======================================================================
+   2. BASE / RESET — normalize defaults for every element
+   ====================================================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;   /* nav links glide to their section */
+}
+
+body {
+  font-family: 'Poppins', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--white);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;        /* never allow sideways scrolling */
+  /* Keep content clear of the phone's bottom bar */
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;             /* form controls use the page font */
+}
+
+button {
+  min-height: 2.75rem;       /* comfortable tap target */
+  cursor: pointer;
+}
+
+/* Centered content column used by every section */
+.wrap {
+  width: min(var(--wrap), 100% - 3rem);
+  margin-inline: auto;
+}
+
+/* ======================================================================
+   3. SHARED TYPOGRAPHY — headings, section labels, lead paragraphs
+   ====================================================================== */
+h1, h2, h3 {
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+/* Small uppercase label above a section heading (e.g. "About Me") */
+.eyebrow {
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+/* Yellow variant of the eyebrow, used on the teal contact section */
+.eyebrow-yellow {
+  color: var(--yellow);
+}
+
+/* Standard vertical spacing for a full page section */
+.section {
+  padding: 6.5rem 0;
+}
+
+.section h2 {
+  font-size: clamp(1.9rem, 4vw, 2.9rem);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+/* Gap between an eyebrow label and the heading below it */
+.section-title {
+  margin-top: 0.8rem;
+}
+
+/* Muted paragraph text under headings */
+.lead {
+  color: var(--muted);
+  line-height: 1.75;
+  font-size: 0.98rem;
+}
+
+/* ======================================================================
+   4. BUTTONS — pill-shaped, four color variants
+   ====================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.7rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border: 2px solid transparent;
+  min-height: 2.9rem;
+  transition: transform 0.2s, background 0.2s, color 0.2s;
+}
+
+/* Yellow filled button (primary action on teal) */
+.btn-yellow {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.btn-yellow:hover {
+  background: var(--yellow-soft);
+  transform: translateY(-2px);
+}
+
+/* Transparent outline button (secondary action on teal) */
+.btn-ghost {
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #fff;
+}
+.btn-ghost:hover {
+  border-color: #fff;
+  transform: translateY(-2px);
+}
+
+/* Teal filled button (primary action on white) */
+.btn-teal {
+  background: var(--teal);
+  color: #fff;
+}
+.btn-teal:hover {
+  background: var(--teal-deep);
+  transform: translateY(-2px);
+}
+
+/* Pale mint button ("View All on GitHub") */
+.btn-mint {
+  background: var(--mint);
+  color: var(--teal);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.78rem;
+  padding: 0.8rem 1.9rem;
+}
+.btn-mint:hover {
+  background: #d9ece4;
+  transform: translateY(-2px);
+}
+
+/* ======================================================================
+   5. HEADER + HERO — the big teal block at the top of the page
+   ====================================================================== */
+
+/* Teal background block wrapping the header and hero.
+   Only sideways overflow is clipped (the decorative arcs are wider
+   than the block); vertical overflow stays visible so the portrait
+   arch can overlap into the Skills section below instead of being
+   cut off flat at the bottom edge of the teal block. */
+.hero-block {
+  background: var(--teal);
+  color: #fff;
+  position: relative;
+  overflow: hidden;          /* fallback for older browsers */
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+/* Decorative concentric arcs rising from the bottom of the block */
+.hero-block::after {
+  content: "";
+  position: absolute;
+  inset: auto -10% -46% -10%;
+  height: 60%;
+  background: repeating-radial-gradient(
+    ellipse 90% 100% at 50% 100%,
+    transparent 0 34px,
+    rgba(255, 255, 255, 0.055) 34px 35px
+  );
+  /* The arc layer extends below the block; clip it to the part that
+     lies inside the block so the arcs never spill over Skills */
+  clip-path: inset(0 0 76.7% 0);
+  pointer-events: none;
+}
+
+/* ----- Top navigation bar ----- */
+header {
+  position: relative;
+  z-index: 5;               /* stays above the decorative arcs */
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.6rem 0;
+}
+
+/* "R REFAT" wordmark (header and footer) */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-size: 1.02rem;
+  min-height: 2.75rem;
+}
+
+/* Yellow outlined "R" box inside the wordmark */
+.logo .mark {
+  width: 1.65rem;
+  height: 1.65rem;
+  border: 2.5px solid var(--yellow);
+  color: var(--yellow);
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
+  border-radius: 0.3rem;
+  line-height: 1;
+}
+
+/* Main menu links: Home / About / Showcase / Contacts */
+.nav-links {
+  display: flex;
+  gap: 3.2rem;
+  list-style: none;
+}
+
+.nav-links a {
+  font-size: 0.86rem;
+  font-weight: 500;
+  padding: 0.85rem 0.2rem;   /* comfortable tap target */
+  opacity: 0.92;
+  transition: opacity 0.2s, color 0.2s;
+}
+.nav-links a:hover {
+  opacity: 1;
+  color: var(--yellow);
+}
+
+/* ----- Social icon buttons (GitHub in header, all icons in footer) ----- */
+.socials {
+  display: flex;
+  flex-wrap: wrap;           /* footer icons wrap instead of clipping */
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.socials a {
+  width: 2.75rem;            /* comfortable 44px tap target */
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  transition: background 0.2s, transform 0.2s;
+}
+.socials a:hover {
+  background: rgba(255, 255, 255, 0.14);
+  transform: translateY(-2px);
+}
+
+/* Sized so every icon looks visually equal next to the wide
+   Upwork wordmark (which is short but stretches sideways) */
+.socials svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  fill: #fff;
+}
+
+/* Wordmark-style icons (Upwork) need extra width to read well */
+.socials svg.wide {
+  width: 1.65rem;
+  height: 1.65rem;
+}
+
+/* Header GitHub icon sits alone, so it runs slightly larger */
+.socials-header svg {
+  width: 1.45rem;
+  height: 1.45rem;
+}
+
+/* Hamburger button — only visible on small screens (see §12) */
+.burger {
+  display: none;
+  background: none;
+  border: 0;
+  color: #fff;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.burger svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  stroke: #fff;
+}
+
+/* ----- Hero layout: intro text | portrait | stats ----- */
+.hero {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 2rem;
+  padding: 3.2rem 0 0;
+}
+
+/* Left column: greeting, name, role, call-to-action buttons */
+.hero-left {
+  padding-bottom: 6.5rem;
+}
+
+.hello {
+  font-size: 1rem;
+  font-weight: 500;
+  margin-bottom: 1rem;
+}
+
+.hero h1 {
+  font-size: clamp(3.4rem, 7.2vw, 6.4rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.98;
+}
+
+/* Hand-drawn yellow underline stroke under the name */
+.scribble {
+  width: min(15rem, 70%);
+  margin: 0.9rem 0 1.4rem;
+}
+
+.role {
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.hero-cta {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: 2.2rem;
+  flex-wrap: wrap;
+}
+
+/* ----- Portrait: yellow arch (pill) shape, overlaps the section below ----- */
+.arch {
+  width: min(23rem, 72vw);
+  aspect-ratio: 0.72;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--yellow);
+  margin-bottom: -5rem;      /* negative margin = overlaps into Skills */
+  box-shadow: 0 30px 60px rgba(4, 40, 33, 0.28);
+  position: relative;
+  z-index: 3;
+  flex: none;
+}
+
+.arch img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;  /* keep the face in frame */
+}
+
+/* ----- Right column: four headline stats ----- */
+.stats {
+  text-align: right;
+  padding-bottom: 6.5rem;
+  display: grid;
+  gap: 1.9rem;
+  justify-items: end;
+}
+
+.stat small {
+  display: block;
+  font-size: 0.86rem;
+  opacity: 0.85;
+  margin-bottom: 0.25rem;
+}
+
+.stat b {
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ======================================================================
+   6. SKILLS — row of six tool cards (filled by JavaScript from SKILLS)
+   ====================================================================== */
+.skills {
+  /* Extra top padding leaves room for the overlapping portrait arch */
+  padding: 10rem 0 1rem;
+}
+
+.skill-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1.4rem;
+}
+
+.skill {
+  border: 1.5px solid var(--line);
+  border-radius: 1.4rem;
+  padding: 2rem 0.8rem 1.7rem;
+  text-align: center;
+  background: #fff;
+  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+}
+.skill:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 34px rgba(10, 92, 78, 0.12);
+  border-color: #cfe4dc;
+}
+
+.skill .icon {
+  width: 3.3rem;
+  height: 3.3rem;
+  margin: 0 auto 1.1rem;
+  display: grid;
+  place-items: center;
+}
+
+.skill .icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.skill h3 {
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin-bottom: 0.55rem;
+}
+
+.skill .pct {
+  font-size: 0.86rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* ======================================================================
+   7. PROJECTS — two staggered columns of live-site screenshot cards
+      (cards are filled by JavaScript from PROJECTS_A / PROJECTS_B)
+   ====================================================================== */
+.projects-head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: start;
+  margin-bottom: 3rem;
+}
+
+.projects-head .lead {
+  max-width: 26rem;
+  margin-top: 1.1rem;
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.2rem;
+  align-items: start;
+}
+
+.project-col {
+  display: grid;
+  gap: 2.2rem;
+}
+
+/* Right column is pulled up to create the staggered masonry feel */
+.project-col.offset {
+  margin-top: -7.5rem;
+}
+
+/* One project card (the whole card is a link to the live site) */
+.project {
+  position: relative;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  display: block;
+  background: var(--mint);
+}
+
+.project .thumb {
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.project:hover .thumb {
+  transform: scale(1.045);   /* gentle zoom on hover */
+}
+
+.project .thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1280 / 671;  /* matches the screenshot size */
+  object-fit: cover;
+  object-position: top;
+}
+
+/* Project name label, bottom-left over the screenshot */
+.project .tag {
+  position: absolute;
+  left: 1.4rem;
+  bottom: 3.6rem;
+  max-width: calc(100% - 2.8rem); /* label can never run off the card */
+  background: #101613;
+  color: #fff;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.92rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.35rem;
+  letter-spacing: 0.02em;
+}
+
+/* Category / tech-stack label under the name */
+.project .cat {
+  position: absolute;
+  left: 1.4rem;
+  bottom: 1.4rem;
+  max-width: calc(100% - 2.8rem); /* label can never run off the card */
+  line-height: 1.4;
+  background: #101613;
+  color: #fff;
+  font-size: 0.78rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 0.35rem;
+  opacity: 0.94;
+}
+
+/* "View All on GitHub" button row */
+.projects-foot {
+  text-align: right;
+  margin-top: 2.6rem;
+}
+
+/* ======================================================================
+   8. ABOUT — intro text on the left, experience list on the right
+   ====================================================================== */
+.about {
+  background: #fbfdfc;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 4.5rem;
+}
+
+.about .lead {
+  margin-top: 1.3rem;
+}
+
+.about .btn {
+  margin-top: 2rem;
+}
+
+/* Experience entries separated by hairlines */
+.exp {
+  display: grid;
+}
+
+.exp-item {
+  padding: 1.7rem 0;
+  border-bottom: 1.5px solid var(--line);
+}
+.exp-item:first-child {
+  padding-top: 0.4rem;
+}
+
+.exp-item h3 {
+  font-size: 1.02rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 0.6rem;
+}
+
+/* Teal suffix in the heading, e.g. "— Bangladesh" */
+.exp-item h3 span {
+  color: var(--teal);
+}
+
+.exp-item p {
+  color: var(--muted);
+  line-height: 1.75;
+  font-size: 0.94rem;
+}
+
+/* ======================================================================
+   9. SERVICES — three numbered service cards
+   ====================================================================== */
+.services {
+  padding-top: 1rem;         /* sits closer to the About section above */
+}
+
+.service-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.6rem;
+  margin-top: 3.2rem;
+}
+
+.service {
+  border: 1.5px solid var(--line);
+  border-radius: 1.5rem;
+  padding: 2.4rem 2rem;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.service:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 38px rgba(10, 92, 78, 0.12);
+}
+
+/* Large pale number in the card's top-right corner ("01.") */
+.service .num {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.5rem;
+  font-size: 2.6rem;
+  font-weight: 800;
+  color: var(--mint);
+  line-height: 1;
+}
+
+/* Mint tile holding the service line-icon */
+.service .sicon {
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 1rem;
+  background: var(--mint);
+  display: grid;
+  place-items: center;
+  margin-bottom: 1.4rem;
+}
+
+.service .sicon svg {
+  width: 1.7rem;
+  height: 1.7rem;
+  stroke: var(--teal);
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.service h3 {
+  font-size: 1.12rem;
+  font-weight: 700;
+  margin-bottom: 0.7rem;
+}
+
+.service p {
+  color: var(--muted);
+  line-height: 1.75;
+  font-size: 0.93rem;
+}
+
+/* ======================================================================
+   10. CONTACT — teal section: heading + portrait | message form
+   ====================================================================== */
+.contact {
+  background: var(--teal);
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Same decorative arcs as the hero, mirrored to this section */
+.contact::after {
+  content: "";
+  position: absolute;
+  inset: auto -10% -55% -10%;
+  height: 65%;
+  background: repeating-radial-gradient(
+    ellipse 90% 100% at 50% 100%,
+    transparent 0 34px,
+    rgba(255, 255, 255, 0.05) 34px 35px
+  );
+  pointer-events: none;
+}
+
+.contact-grid {
+  position: relative;
+  z-index: 2;                /* content above the decorative arcs */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4.5rem;
+  align-items: center;
+}
+
+.contact h2 {
+  color: #fff;
+}
+
+.contact .lead {
+  color: rgba(255, 255, 255, 0.82);
+  margin-top: 1.2rem;
+  max-width: 27rem;
+}
+
+/* Smaller portrait arch inside the contact section (no overlap) */
+.contact .arch {
+  margin: 2.6rem 0 0;
+  width: min(17rem, 64vw);
+}
+
+/* ----- Contact form ----- */
+form {
+  display: grid;
+  gap: 1rem;
+}
+
+.field label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 0.45rem;
+  opacity: 0.9;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  border: 2px solid transparent;
+  border-radius: 0.9rem;
+  padding: 0.95rem 1.1rem;
+  background: #fff;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+/* Yellow ring shows which field is being typed in */
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--yellow);
+}
+
+.field textarea {
+  min-height: 8.5rem;
+  resize: vertical;
+}
+
+/* Feedback line under the form ("Thanks, … your message is copied") */
+.form-note {
+  font-size: 0.86rem;
+  min-height: 1.3em;
+  color: var(--yellow-soft);
+}
+
+/* ======================================================================
+   11. FOOTER — darkest teal: logo, menu, all social icons, copyright
+   ====================================================================== */
+footer {
+  background: var(--teal-dark);
+  color: #fff;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding: 2.6rem 0 1.6rem;
+}
+
+/* Footer menu links sit closer together than the header menu */
+.foot .nav-links {
+  gap: 2.2rem;
+}
+
+/* Copyright bar ("Made by Refat Sheikh" links to GitHub) */
+.foot-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 1.4rem 0 2rem;
+  text-align: center;
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.foot-bottom b {
+  color: var(--yellow);
+  font-weight: 600;
+}
+.foot-bottom a:hover b {
+  text-decoration: underline;
+}
+
+/* ======================================================================
+   11B. FLOATING WHATSAPP BUTTON — fixed to the bottom-right corner,
+        stays visible ("stuck") while scrolling the whole page.
+        Sits above the phone's bottom bar via the safe-area offset.
+   ====================================================================== */
+.whatsapp-float {
+  position: fixed;
+  right: 1.25rem;
+  bottom: calc(1.25rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  z-index: 50;
+  width: 3.5rem;
+  height: 3.5rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #25d366;       /* WhatsApp brand green */
+  box-shadow: 0 10px 26px rgba(4, 40, 33, 0.32);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.whatsapp-float:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(4, 40, 33, 0.38);
+}
+.whatsapp-float:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+.whatsapp-float svg {
+  width: 1.8rem;
+  height: 1.8rem;
+  fill: #fff;
+}
+
+/* Slightly smaller and tighter to the corner on phones,
+   so it never covers form fields or card labels awkwardly */
+@media (max-width: 760px) {
+  .whatsapp-float {
+    right: 1rem;
+    bottom: calc(1rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+  .whatsapp-float svg {
+    width: 1.65rem;
+    height: 1.65rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp-float {
+    transition: none;
+  }
+  .whatsapp-float:hover {
+    transform: none;
+  }
+}
+
+/* ======================================================================
+   12. SCROLL-REVEAL ANIMATION — elements with .reveal slide up into
+       place when they enter the screen (driven by JavaScript below)
+   ====================================================================== */
+.reveal {
+  transform: translateY(18px);
+  transition: transform 0.7s ease;
+}
+.reveal.in {
+  transform: none;
+}
+
+/* Respect users who prefer reduced motion: no slide, no smooth scroll */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ======================================================================
+   13. RESPONSIVE — small desktop (≤1200px), tablet (≤1020px),
+       large phone (≤760px) and small phone (≤480px) layouts.
+
+       Hero rule at every width: the portrait arch only overlaps the
+       Skills section on wide desktop, where the stats sit in their
+       own side column. As soon as the stats move into a row below
+       the arch (≤1020px), the arch's negative margin is removed, so
+       it can never cover "Featured projects" / "Countries served".
+   ====================================================================== */
+
+/* ----- Small desktop / landscape tablet: keep the 3-column hero,
+       but scale the name and buttons so nothing squeezes the arch -- */
+@media (max-width: 1200px) {
+  .hero h1 {
+    font-size: clamp(3.2rem, 6vw, 5.6rem);
+  }
+
+  .hero-cta .btn {
+    padding-inline: 1.35rem;
+  }
+
+  .nav-links {
+    gap: 2.2rem;
+  }
+}
+
+/* ----- Tablet: stats become a row under hero text + portrait ----- */
+@media (max-width: 1020px) {
+  .skill-row {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .hero {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 2rem;
+    row-gap: 0;
+  }
+
+  /* Grid children may shrink instead of pushing past the edge */
+  .hero > *,
+  .stat {
+    min-width: 0;
+  }
+
+  .hero-left {
+    padding-bottom: 0;
+  }
+
+  /* No overlap from here down: the stats row sits below the arch,
+     so the arch ends cleanly inside the teal block */
+  .arch {
+    margin-bottom: 0;
+  }
+
+  /* Stats: full-width row, separated by a hairline, every label
+     and number fully inside the content column */
+  .stats {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    justify-items: start;
+    text-align: left;
+    width: 100%;
+    margin-top: 2.6rem;
+    padding: 2.1rem 0 2.8rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .stat:last-child {
+    text-align: right;
+    justify-self: end;
+  }
+
+  /* Arch no longer overlaps Skills, so the big top gap goes away */
+  .skills {
+    padding-top: 4.5rem;
+  }
+
+  /* No stagger offset once columns get narrow */
+  .project-col.offset {
+    margin-top: 0;
+  }
+
+  /* Heading takes the full width; the empty spacer column goes */
+  .projects-head {
+    grid-template-columns: 1fr;
+    margin-bottom: 2.4rem;
+  }
+  .projects-head > div:last-child {
+    display: none;
+  }
+
+  .about-grid,
+  .contact-grid {
+    grid-template-columns: 1fr;
+    gap: 2.8rem;
+  }
+
+  /* Form keeps a readable measure instead of stretching full width */
+  .contact form {
+    max-width: 34rem;
+    width: 100%;
+  }
+
+  .service {
+    padding: 2.1rem 1.6rem;
+  }
+}
+
+/* ----- Narrow tablet: services stack, menu links move closer ----- */
+@media (max-width: 860px) {
+  .service-row {
+    grid-template-columns: 1fr;
+  }
+
+  .nav-links {
+    gap: 1.6rem;
+  }
+}
+
+/* ----- Phone: hamburger menu, single column everywhere ----- */
+@media (max-width: 760px) {
+  .wrap {
+    width: calc(100% - 2.4rem);
+  }
+
+  .nav {
+    gap: 0.6rem;
+    padding: 1.1rem 0;
+  }
+
+  /* Header menu hides behind the hamburger; .open (JS toggle) shows it */
+  header .nav-links {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--teal-deep);
+    flex-direction: column;
+    gap: 0;
+    padding: 0.4rem 1.2rem 1rem;
+    z-index: 20;
+    box-shadow: 0 24px 40px rgba(4, 40, 33, 0.35);
+  }
+  header .nav-links.open {
+    display: flex;
+  }
+  header .nav-links a {
+    display: flex;
+    align-items: center;
+    min-height: 3rem;        /* comfortable tap target */
+    padding: 0.7rem 0.2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  header .nav-links li:last-child a {
+    border-bottom: 0;
+  }
+
+  .burger {
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+
+  header .socials {
+    display: flex;
+    flex-wrap: nowrap;
+    margin-left: auto;
+  }
+
+  header {
+    position: relative;      /* anchor for the dropdown menu */
+  }
+
+  /* Hero stacks: text, then centered portrait, then stats row.
+     Each block is in normal flow — nothing overlaps anything. */
+  .hero {
+    grid-template-columns: 1fr;
+    padding-top: 1.4rem;
+    justify-items: start;
+    row-gap: 1.9rem;
+  }
+
+  .hero-left {
+    padding-bottom: 0;
+    width: 100%;
+  }
+
+  .hello {
+    margin-bottom: 0.7rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(3rem, 15vw, 4.3rem);
+  }
+
+  .scribble {
+    margin: 0.7rem 0 1.1rem;
+  }
+
+  .hero-cta {
+    margin-top: 1.8rem;
+    width: 100%;
+  }
+
+  /* Both buttons share the row evenly and never wrap awkwardly */
+  .hero-cta .btn {
+    flex: 1 1 0;
+    justify-content: center;
+    padding-inline: 0.8rem;
+    white-space: nowrap;
+  }
+
+  .arch {
+    justify-self: center;
+    margin-bottom: 0;        /* stats below stay fully visible */
+    width: min(18rem, 76vw);
+  }
+
+  /* Stats: 2×2 grid inside the wrap, labels wrap to two
+     lines and the numbers stay aligned under them */
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.4rem 1rem;
+    margin-top: 0;
+    padding: 1.7rem 0 2.4rem;
+  }
+
+  .stat small {
+    font-size: 0.74rem;
+    line-height: 1.4;
+    min-height: 2.8em;       /* two label lines = aligned numbers */
+  }
+
+  .stat b {
+    font-size: 1.7rem;
+  }
+
+  .stat:last-child {
+    text-align: left;
+    justify-self: start;
+  }
+
+  .skills {
+    padding-top: 4rem;
+  }
+
+  .skill-row {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  .skill {
+    padding: 1.7rem 0.6rem 1.4rem;
+  }
+
+  .skill .icon {
+    width: 2.9rem;
+    height: 2.9rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .section {
+    padding: 4.5rem 0;
+  }
+
+  .projects-foot {
+    text-align: center;
+  }
+
+  /* Project labels sit a little tighter to the card edges */
+  .project .tag {
+    left: 1.1rem;
+    bottom: 3.4rem;
+    max-width: calc(100% - 2.2rem);
+    font-size: 0.85rem;
+  }
+  .project .cat {
+    left: 1.1rem;
+    bottom: 1.1rem;
+    max-width: calc(100% - 2.2rem);
+    font-size: 0.72rem;
+  }
+
+  .about-grid,
+  .contact-grid {
+    gap: 2.4rem;
+  }
+
+  .exp-item {
+    padding: 1.4rem 0;
+  }
+
+  .service-row {
+    margin-top: 2.4rem;
+    gap: 1.2rem;
+  }
+
+  .service {
+    padding: 1.9rem 1.5rem;
+  }
+
+  .service .num {
+    font-size: 2.1rem;
+    top: 0.9rem;
+    right: 1.2rem;
+  }
+
+  /* Contact portrait centers under the invitation text */
+  .contact .arch {
+    margin: 2.2rem auto 0;
+    width: min(15rem, 68vw);
+  }
+
+  .contact form {
+    max-width: none;
+  }
+
+  /* Full-width submit button: easy to tap, clearly the action */
+  .contact form .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Footer centers and stacks; its menu stays a visible row */
+  .foot {
+    flex-direction: column;
+    text-align: center;
+    justify-content: center;
+    gap: 1.1rem;
+    padding: 2.2rem 0 1.4rem;
+  }
+
+  .foot .nav-links {
+    display: flex;
+    position: static;
+    background: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem 1.4rem;
+    padding: 0;
+  }
+  .foot .nav-links a {
+    border: 0;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.2rem;
+  }
+
+  .foot .socials {
+    display: flex;
+    justify-content: center;
+  }
+}
+
+/* ----- Large phone / small tablet: skills get a third column,
+       project cards stack only once they would get too narrow --- */
+@media (min-width: 561px) and (max-width: 760px) {
+  .skill-row {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* Wide enough here for all four stats in one row */
+  .stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .project-grid {
+    grid-template-columns: 1fr;
+    gap: 1.6rem;
+  }
+
+  .project-col {
+    gap: 1.6rem;
+  }
+}
+
+/* ----- Small phone: tighten type and spacing one more step ----- */
+@media (max-width: 480px) {
+  .section {
+    padding: 3.8rem 0;
+  }
+
+  .section h2 {
+    font-size: clamp(1.7rem, 8.5vw, 2.1rem);
+  }
+
+  .role {
+    letter-spacing: 0.18em;
+  }
+
+  .stats {
+    gap: 0.7rem;
+  }
+
+  .stat b {
+    font-size: 1.5rem;
+  }
+
+  .skill h3 {
+    font-size: 0.82rem;
+  }
+
+  .foot-bottom {
+    padding-inline: 0.5rem;
+    line-height: 1.7;
+  }
+}
