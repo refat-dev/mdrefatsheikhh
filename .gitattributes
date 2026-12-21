@@ -1,0 +1,3 @@
+# Image assets are embedded-raster SVG files; exclude them from language stats
+# so the Languages bar reflects the actual code (HTML, CSS, JavaScript).
+assets/**/*.svg linguist-generated=true
