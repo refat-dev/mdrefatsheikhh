@@ -240,8 +240,12 @@ document.getElementById('contactForm').addEventListener('submit', async event =>
   try {
     /* FormSubmit AJAX endpoint — delivers to refatsheikh56@gmail.com.
        The "email" field tells FormSubmit where the auto-reply goes. */
+    /* 15-second timeout so the button never stays stuck on "Sending..." */
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
     const response = await fetch('https://formsubmit.co/ajax/refatsheikh56@gmail.com', {
       method: 'POST',
+      signal: controller.signal,
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify({
         name: name,
@@ -252,6 +256,7 @@ document.getElementById('contactForm').addEventListener('submit', async event =>
         _autoresponse: 'Thanks for your message! I have received it and will get back to you soon. — MD Refat Sheikh'
       })
     });
+    clearTimeout(timer);
     const result = await response.json().catch(() => ({}));
     if (!response.ok || String(result.success) !== 'true') {
       throw new Error(result.message || 'Send failed');
