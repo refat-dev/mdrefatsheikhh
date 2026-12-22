@@ -202,15 +202,12 @@ document.querySelectorAll('.reveal')
         .forEach(element => revealObserver.observe(element));
 
 /* ======================================================================
-   6. CONTACT FORM — emails the message to Refat via FormSubmit
-   (formsubmit.co, no server needed for this static page):
-     1. Refat receives the visitor's name, email and message at
-        refatsheikh56@gmail.com.
-     2. The visitor automatically receives a confirmation email at the
-        address they typed in the form (the "_autoresponse" field).
-   Status (sending / sent / error) shows in the #formNote line.
+   6. CONTACT FORM — clicking Send Message opens the visitor's own
+   mail app with the message addressed to Refat
+   (refatsheikh56@gmail.com), subject and body pre-filled.
+   No server, no third-party service, no auto-reply.
    ====================================================================== */
-document.getElementById('contactForm').addEventListener('submit', async event => {
+document.getElementById('contactForm').addEventListener('submit', event => {
   event.preventDefault();   /* stop the browser from reloading the page */
 
   /* Read and trim the three fields */
@@ -218,60 +215,22 @@ document.getElementById('contactForm').addEventListener('submit', async event =>
   const email   = document.getElementById('fEmail').value.trim();
   const message = document.getElementById('fMsg').value.trim();
   const note    = document.getElementById('formNote');
-  const button  = event.target.querySelector('button[type="submit"]');
 
-  /* All three fields are required, and the email must look valid
-     (the confirmation email is sent to that address) */
+  /* All three fields are required */
   if (!name || !email || !message) {
     note.textContent = 'Please fill in your name, email and message.';
     return;
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    note.textContent = 'Please enter a valid email address.';
-    return;
-  }
 
-  /* Sending state: disable the button so it cannot be sent twice */
-  button.disabled = true;
-  const buttonText = button.textContent;
-  button.textContent = 'Sending...';
-  note.textContent = 'Sending your message...';
+  /* Build the mailto link: to Refat, with the visitor's details inside */
+  const subject = encodeURIComponent('New message from your portfolio — ' + name);
+  const body = encodeURIComponent(
+    'Name: ' + name + '\nEmail: ' + email + '\n\n' + message
+  );
+  window.location.href =
+    'mailto:refatsheikh56@gmail.com?subject=' + subject + '&body=' + body;
 
-  try {
-    /* FormSubmit AJAX endpoint — delivers to refatsheikh56@gmail.com.
-       The "email" field tells FormSubmit where the auto-reply goes. */
-    /* 15-second timeout so the button never stays stuck on "Sending..." */
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
-    const response = await fetch('https://formsubmit.co/ajax/refatsheikh56@gmail.com', {
-      method: 'POST',
-      signal: controller.signal,
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        name: name,
-        email: email,
-        message: message,
-        _subject: 'New message from your portfolio — ' + name,
-        _template: 'table',
-        _autoresponse: 'Thanks for your message! I have received it and will get back to you soon. — MD Refat Sheikh'
-      })
-    });
-    clearTimeout(timer);
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok || String(result.success) !== 'true') {
-      throw new Error(result.message || 'Send failed');
-    }
-
-    /* Success: confirm on the page and clear the form */
-    note.textContent = 'Thanks, ' + name + '! Your message has been sent. A confirmation email is on its way to ' + email + '.';
-    event.target.reset();
-  } catch (error) {
-    /* Error: keep the typed message so the visitor can retry */
-    note.textContent = 'Sorry, your message could not be sent. Please try again, or reach me on WhatsApp.';
-  } finally {
-    button.disabled = false;
-    button.textContent = buttonText;
-  }
+  note.textContent = 'Opening your mail app — just press send there, ' + name + '!';
 });
 
 /* ======================================================================
