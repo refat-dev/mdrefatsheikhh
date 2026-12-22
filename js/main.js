@@ -202,12 +202,15 @@ document.querySelectorAll('.reveal')
         .forEach(element => revealObserver.observe(element));
 
 /* ======================================================================
-   6. CONTACT FORM
-   There is no server behind this static page, so submitting copies a
-   ready-to-send message to the visitor's clipboard; they can paste it
-   on Facebook, Instagram or Upwork. A feedback line confirms the copy.
+   6. CONTACT FORM — emails the message to Refat via FormSubmit
+   (formsubmit.co, no server needed for this static page):
+     1. Refat receives the visitor's name, email and message at
+        refatsheikh56@gmail.com.
+     2. The visitor automatically receives a confirmation email at the
+        address they typed in the form (the "_autoresponse" field).
+   Status (sending / sent / error) shows in the #formNote line.
    ====================================================================== */
-document.getElementById('contactForm').addEventListener('submit', event => {
+document.getElementById('contactForm').addEventListener('submit', async event => {
   event.preventDefault();   /* stop the browser from reloading the page */
 
   /* Read and trim the three fields */
@@ -215,28 +218,54 @@ document.getElementById('contactForm').addEventListener('submit', event => {
   const email   = document.getElementById('fEmail').value.trim();
   const message = document.getElementById('fMsg').value.trim();
   const note    = document.getElementById('formNote');
+  const button  = event.target.querySelector('button[type="submit"]');
 
-  /* All three fields are required */
+  /* All three fields are required, and the email must look valid
+     (the confirmation email is sent to that address) */
   if (!name || !email || !message) {
     note.textContent = 'Please fill in your name, email and message.';
     return;
   }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    note.textContent = 'Please enter a valid email address.';
+    return;
+  }
 
-  /* Compose the message that gets copied */
-  const text = 'Hi Refat, I am ' + name + ' (' + email + ').\n\n' + message;
+  /* Sending state: disable the button so it cannot be sent twice */
+  button.disabled = true;
+  const buttonText = button.textContent;
+  button.textContent = 'Sending...';
+  note.textContent = 'Sending your message...';
 
-  /* Copy to clipboard when the browser allows it, then confirm */
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(
-      () => {
-        note.textContent = 'Thanks, ' + name + '! Your message is copied — paste it to me on Facebook, Instagram or Upwork.';
-      },
-      () => {
-        note.textContent = 'Thanks, ' + name + '! Message ready to send.';
-      }
-    );
-  } else {
-    note.textContent = 'Thanks, ' + name + '! Message ready to send.';
+  try {
+    /* FormSubmit AJAX endpoint — delivers to refatsheikh56@gmail.com.
+       The "email" field tells FormSubmit where the auto-reply goes. */
+    const response = await fetch('https://formsubmit.co/ajax/refatsheikh56@gmail.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        name: name,
+        email: email,
+        message: message,
+        _subject: 'New message from your portfolio — ' + name,
+        _template: 'table',
+        _autoresponse: 'Thanks for your message! I have received it and will get back to you soon. — MD Refat Sheikh'
+      })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || String(result.success) !== 'true') {
+      throw new Error(result.message || 'Send failed');
+    }
+
+    /* Success: confirm on the page and clear the form */
+    note.textContent = 'Thanks, ' + name + '! Your message has been sent. A confirmation email is on its way to ' + email + '.';
+    event.target.reset();
+  } catch (error) {
+    /* Error: keep the typed message so the visitor can retry */
+    note.textContent = 'Sorry, your message could not be sent. Please try again, or reach me on WhatsApp.';
+  } finally {
+    button.disabled = false;
+    button.textContent = buttonText;
   }
 });
 
