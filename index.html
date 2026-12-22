@@ -42,7 +42,32 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- ===== All page styles live in css/style.css ===== -->
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20261222c">
+  <!-- ===== Preloader critical styles (inline on purpose) =====
+       These rules live in the HTML itself so the splash is correctly sized
+       and self-hiding even if a browser serves a stale cached style.css.
+       Full styling notes: css/style.css, section "Preloader". -->
+  <style>
+    .preloader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;
+      background:linear-gradient(150deg,#0a5c4e 0%,#05382f 100%);
+      font-family:'Poppins',system-ui,sans-serif;
+      animation:preloader-failsafe .35s ease 1.15s forwards}
+    .preloader.done{opacity:0;visibility:hidden;pointer-events:none;
+      transition:opacity .35s ease,visibility .35s ease}
+    @keyframes preloader-failsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+    .preloader-inner{display:flex;flex-direction:column;align-items:center;gap:1rem;
+      padding:1.5rem;text-align:center;max-width:90vw}
+    .preloader-mark{width:88px;height:88px;max-width:88px;max-height:88px;flex:none;
+      border-radius:1rem;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+    @media (max-width:480px){.preloader-mark{width:76px;height:76px;max-width:76px;max-height:76px}}
+    .preloader-name{color:#fff;font-size:1.35rem;font-weight:700;letter-spacing:.04em;margin:0}
+    .preloader-track{width:min(15rem,70vw);height:4px;border-radius:999px;
+      background:rgba(255,255,255,.18);overflow:hidden}
+    .preloader-bar{width:0;height:100%;border-radius:inherit;background:#ffc91a;
+      transition:width .2s ease}
+    .preloader-percent{color:rgba(255,255,255,.75);font-size:.85rem;font-weight:600;
+      letter-spacing:.12em;margin:0}
+  </style>
 </head>
 
 <body>
@@ -56,7 +81,7 @@
   <div class="preloader" id="preloader" role="status" aria-label="Loading">
     <div class="preloader-inner">
       <!-- Same "R" monogram as the favicon -->
-      <svg class="preloader-mark" viewBox="0 0 64 64" aria-hidden="true">
+      <svg class="preloader-mark" width="88" height="88" viewBox="0 0 64 64" aria-hidden="true">
         <rect width="64" height="64" rx="14" fill="#0a5c4e"/>
         <path d="M23 47 V17 h10.5 a8.5 8.5 0 0 1 0 17 H23 M32.5 34 L44 47"
               fill="none" stroke="#ffc91a" stroke-width="7.5"
@@ -71,6 +96,38 @@
   </div>
   <!-- If JavaScript is off, never show the preloader at all -->
   <noscript><style>.preloader { display: none; }</style></noscript>
+  <!-- Preloader driver (inline on purpose, same cache-proof reason as the
+       critical styles above): animates progress, fades out on load or by the
+       1.1s failsafe, then removes itself. Total visible time: max ~1.5s. -->
+  <script>
+    (function () {
+      var preloader = document.getElementById('preloader');
+      if (!preloader) return;
+      var bar = document.getElementById('preloaderBar');
+      var percent = document.getElementById('preloaderPercent');
+      var progress = 0, finished = false;
+      function paint() {
+        if (bar) bar.style.width = progress + '%';
+        if (percent) percent.textContent = Math.round(progress) + '%';
+      }
+      var tick = setInterval(function () {
+        progress += (92 - progress) * 0.25; paint();
+      }, 50);
+      function finish() {
+        if (finished) return;
+        finished = true;
+        clearInterval(tick);
+        progress = 100; paint();
+        setTimeout(function () {
+          preloader.classList.add('done');
+          setTimeout(function () { preloader.remove(); }, 400);
+        }, 80);
+      }
+      if (document.readyState === 'complete') finish();
+      else window.addEventListener('load', finish, { once: true });
+      setTimeout(finish, 1100); /* failsafe: gone by ~1.5s no matter what */
+    })();
+  </script>
 
   <!-- ========================================================================
        HERO BLOCK — teal header + intro (id="home" is the Home nav target)
@@ -368,6 +425,6 @@
        then rendered into the empty containers in the HTML above.
        ======================================================================== -->
   <!-- ===== Data, rendering and interactions live in js/main.js ===== -->
-  <script src="js/main.js"></script>
+  <script src="js/main.js?v=20261222c"></script>
 </body>
 </html>

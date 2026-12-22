@@ -1343,13 +1343,14 @@ footer {
   place-items: center;
   background: linear-gradient(150deg, var(--teal) 0%, var(--teal-dark) 100%);
   /* CSS-only failsafe: fade out on its own if JS never runs */
-  animation: preloader-failsafe 0.4s ease 1.5s forwards;
+  animation: preloader-failsafe 0.35s ease 1.15s forwards;
 }
 
 /* JS adds .done when loading finishes — smooth fade + slight rise */
 .preloader.done {
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
   transition: opacity 0.4s ease, visibility 0.4s ease;
 }
 
@@ -1359,7 +1360,7 @@ footer {
 }
 
 @keyframes preloader-failsafe {
-  to { opacity: 0; visibility: hidden; }
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
 }
 
 .preloader-inner {
@@ -1371,10 +1372,15 @@ footer {
   text-align: center;
 }
 
-/* Brand mark — gentle breathing pulse while loading */
+/* Brand mark — explicit fixed size (never inherits viewport scale),
+   gentle breathing pulse while loading. Critical copy is inline in
+   index.html so a stale cached stylesheet cannot break the splash. */
 .preloader-mark {
-  width: 4.5rem;
-  height: 4.5rem;
+  width: 88px;
+  height: 88px;
+  max-width: 88px;
+  max-height: 88px;
+  flex: none;
   border-radius: 1rem;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
   animation: preloader-pulse 0.9s ease-in-out infinite;
