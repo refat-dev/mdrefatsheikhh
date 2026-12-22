@@ -239,3 +239,55 @@ document.getElementById('contactForm').addEventListener('submit', event => {
     note.textContent = 'Thanks, ' + name + '! Message ready to send.';
   }
 });
+
+/* ======================================================================
+   7. PRELOADER
+   Shows the brand splash (index.html #preloader) with a progress bar.
+   It hides as soon as the page has loaded — and a 1.1s failsafe timer
+   hides it no matter what, so slow assets can never trap the visitor.
+   (CSS in style.css adds a second, JS-independent failsafe.)
+   ====================================================================== */
+(function initPreloader() {
+  const preloader = document.getElementById('preloader');
+  if (!preloader) return;                    /* markup removed — nothing to do */
+
+  const bar     = document.getElementById('preloaderBar');
+  const percent = document.getElementById('preloaderPercent');
+  let progress  = 0;
+  let finished  = false;
+
+  /* Paint the current progress on the bar + percentage label */
+  function paint() {
+    if (bar)     bar.style.width = progress + '%';
+    if (percent) percent.textContent = Math.round(progress) + '%';
+  }
+
+  /* Ease the bar forward while assets load (never quite reaching 100%
+     until the page is truly ready, so it never looks "stuck at done") */
+  const tick = setInterval(() => {
+    progress += (92 - progress) * 0.22;      /* fast start, gentle slow-down */
+    paint();
+  }, 60);
+
+  /* Finish: fill to 100%, fade the splash out, then remove it from the
+     DOM so it can never block clicks or screen readers afterwards */
+  function finish() {
+    if (finished) return;
+    finished = true;
+    clearInterval(tick);
+    progress = 100;
+    paint();
+    setTimeout(() => {
+      preloader.classList.add('done');
+      setTimeout(() => preloader.remove(), 480);  /* after the CSS fade */
+    }, 90);                                       /* brief "100%" moment */
+  }
+
+  /* Normal path: hide when everything (images, fonts) has loaded.
+     If load already fired before this script ran, finish right away. */
+  if (document.readyState === 'complete') finish();
+  else window.addEventListener('load', finish, { once: true });
+
+  /* Failsafe: splash starts fading by 1.1s, fully gone by ~1.5s max */
+  setTimeout(finish, 1100);
+})();

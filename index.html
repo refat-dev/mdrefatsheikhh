@@ -25,7 +25,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#0a5c4e">
+
+  <!-- ===== Favicon: teal tile with a bold yellow "R" (assets/favicon.svg).
+       Relative path so it works under the GitHub Pages subpath. ===== -->
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/favicon.svg">
 
   <!-- ===== Page title & search-engine description ===== -->
   <title>MD Refat Sheikh — Web Developer</title>
@@ -41,6 +46,31 @@
 </head>
 
 <body>
+
+  <!-- ========================================================================
+       PRELOADER — brand mark + name + progress bar.
+       Styles: css/style.css (section "Preloader").
+       Behaviour: js/main.js (section "Preloader") — hides on window load,
+       with a 1.1s failsafe (gone by ~1.5s max) so it can never get stuck.
+       ======================================================================== -->
+  <div class="preloader" id="preloader" role="status" aria-label="Loading">
+    <div class="preloader-inner">
+      <!-- Same "R" monogram as the favicon -->
+      <svg class="preloader-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="14" fill="#0a5c4e"/>
+        <path d="M23 47 V17 h10.5 a8.5 8.5 0 0 1 0 17 H23 M32.5 34 L44 47"
+              fill="none" stroke="#ffc91a" stroke-width="7.5"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <p class="preloader-name">MD Refat Sheikh</p>
+      <div class="preloader-track" aria-hidden="true">
+        <div class="preloader-bar" id="preloaderBar"></div>
+      </div>
+      <p class="preloader-percent" id="preloaderPercent">0%</p>
+    </div>
+  </div>
+  <!-- If JavaScript is off, never show the preloader at all -->
+  <noscript><style>.preloader { display: none; }</style></noscript>
 
   <!-- ========================================================================
        HERO BLOCK — teal header + intro (id="home" is the Home nav target)
