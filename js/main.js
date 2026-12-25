@@ -184,22 +184,114 @@ document.addEventListener('keydown', event => {
   }
 });
 
-/* ======================================================================
-   5. SCROLL-REVEAL ANIMATION
-   Elements with the .reveal class start slightly lowered (see CSS §12)
-   and slide into place the first time they scroll into view.
-   ====================================================================== */
-const revealObserver = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('in');
-      revealObserver.unobserve(entry.target);  /* animate only once */
-    }
+/* 5. Motion for the hero and sections entering the viewport. */
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!Element.prototype.animate || !window.IntersectionObserver || !reduce.addEventListener) return;
+  const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const one = selector => document.querySelector(selector);
+  const ease = 'cubic-bezier(.2,.83,.23,1)';
+  const active = new Set();
+  function play(el, frames, duration, delay = 0, easing = ease) {
+    if (reduce.matches || !el) return;
+    const a = el.animate(frames, {duration, delay, easing, fill:'backwards'});
+    active.add(a);
+    a.onfinish = a.oncancel = () => active.delete(a);
+  }
+  function settle() {
+    active.forEach(a => a.cancel());
+    active.clear();
+  }
+  reduce.addEventListener('change', settle);
+  document.addEventListener('focusin', e => {
+    active.forEach(a => {
+      if (a.effect.target.contains(e.target)) a.cancel();
+    });
   });
-}, { threshold: 0.12 });                       /* 12% visible = trigger */
-
-document.querySelectorAll('.reveal')
-        .forEach(element => revealObserver.observe(element));
+  function rise(el, delay, y = 20, duration = 640) {
+    play(el, [{opacity:0, translate:'0 '+y+'px'},{}], duration, delay);
+  }
+  function draw(el, delay, duration) {
+    const len = Math.ceil(el.getTotalLength()) + 2;
+    play(el, [{strokeDasharray:String(len),strokeDashoffset:String(len)},
+              {strokeDasharray:String(len),strokeDashoffset:'0'}],duration,delay,'cubic-bezier(.55,0,.2,1)');
+  }
+  function portrait(el,delay) {
+    play(el, [{opacity:0,translate:'0 32px',scale:'.87'},
+              {opacity:1,translate:'0 0',scale:'1'}], 940, delay);
+    play(el.querySelector('img'), [{scale:'1.135'},{scale:'1'}], 1220, delay);
+  }
+  function intro() {
+    rise(one('.hello'), 40, 12);
+    all('.name-line').forEach((line,i) => {
+      play(line,[{translate:'0 55%',clipPath:'inset(0 -8% 105%)'},
+                 {translate:'0 0',clipPath:'inset(-10% -8% -10%)'}],750,90+i*105);
+    });
+    portrait(one('.hero .arch'), 90);
+    draw(one('.scribble path'), 485, 610);
+    rise(one('.role'), 420, 12);
+    all('.hero-cta .btn').forEach((el,i) => rise(el,490+i*65,14));
+    all('.stat').forEach((el,i) => {
+      rise(el, 210+i*85, 16);
+      play(el.querySelector('b'), [{opacity:0},{opacity:1}],430,300+i*85);
+    });
+  }
+  function section(el,delay) {
+    if (el.matches('.project')) {
+      play(el,[{opacity:.15,clipPath:'inset(0 0 65% round 1.5rem)',translate:'0 25px'},
+               {opacity:1,clipPath:'inset(0 0 0% round 1.5rem)',translate:'0 0'}],735,delay);
+      play(el.querySelector('img'),[{scale:'1.09'},{scale:'1'}],990,delay);
+      all('.tag,.cat',el).forEach((label,i)=>rise(label,delay+245+i*80,16,510));
+    } else if (el.matches('.skill')) {
+      rise(el,delay,24);
+      play(el.querySelector('.icon'),[{scale:'.68',rotate:'-10deg'},{scale:'1',rotate:'0deg'}],
+        620,delay+85,'cubic-bezier(.18,.88,.26,1.2)');
+    } else if (el.matches('.service')) {
+      rise(el,delay,25);
+      all('.sicon svg > *',el).forEach(path=>draw(path,delay+155,730));
+    } else if (el.matches('.exp,form')) {
+      all(':scope > *',el).forEach((item,i)=>rise(item,delay+i*78,16));
+    } else {
+      all(':scope > *',el).forEach((item,i)=>{
+        if (item.matches('.arch')) portrait(item,delay+160);
+        else rise(item,delay+i*65);
+      });
+    }
+  }
+  let observer;
+  function start() {
+    if (observer) observer.disconnect();
+    settle();
+    if (reduce.matches) return;
+    const homeVisible = scrollY < 80;
+    if (homeVisible) intro();
+    const startTime = performance.now();
+    observer = new IntersectionObserver(entries => {
+      const siblings = new Map();
+      for (const {target, isIntersecting} of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        if (reduce.matches || target.contains(document.activeElement)) continue;
+        const group = target.parentElement;
+        const n = siblings.get(group) || 0;
+        siblings.set(group,n+1);
+        const initial = homeVisible && target.matches('.skill') && performance.now()-startTime<120;
+        section(target, Math.min(n,5)*62 + (initial ? 520 : 0));
+      }
+    },{threshold:0.025});
+    all('.reveal').forEach(el => observer.observe(el));
+  }
+  const splash = one('#preloader');
+  if (splash && !splash.classList.contains('done')) {
+    const watcher = new MutationObserver(() => {
+      if (splash.classList.contains('done')) {
+        watcher.disconnect();
+        start();
+      }
+    });
+    watcher.observe(splash,{attributes:true,attributeFilter:['class']});
+  } else start();
+})();
 
 /* ======================================================================
    6. CONTACT FORM — clicking Send Message opens the visitor's own
