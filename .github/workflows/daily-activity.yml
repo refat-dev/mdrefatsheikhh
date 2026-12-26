@@ -1,0 +1,28 @@
+# Daily activity — keeps the contribution graph active.
+# Runs twice a day (07:00 and 19:00 Asia/Dhaka) and commits
+# one line to docs/activity-log.md as MD Refat Sheikh.
+name: Daily activity
+
+on:
+  schedule:
+    - cron: '0 1 * * *'
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Append today's line and push
+        run: |
+          git config user.name "MD Refat Sheikh"
+          git config user.email "refatsheikh9347@gmail.com"
+          mkdir -p docs
+          echo "- $(TZ=Asia/Dhaka date '+%Y-%m-%d %H:%M') — portfolio update check" >> docs/activity-log.md
+          git add docs/activity-log.md
+          git commit -m "Update activity log"
+          git push
